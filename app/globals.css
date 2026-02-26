@@ -65,11 +65,6 @@
   100% { transform: translateY(-110vh) translateX(10px) scale(0.6); opacity: 0; }
 }
 
-@keyframes moon-pulse {
-  0%, 100% { opacity: 0.6; transform: scale(1); }
-  50%      { opacity: 1; transform: scale(1.08); }
-}
-
 @keyframes confetti-float {
   0%   { transform: rotate(var(--tw-rotate, 0deg)) translateY(0) translateX(0); opacity: 0.3; }
   25%  { transform: rotate(calc(var(--tw-rotate, 0deg) + 45deg)) translateY(-15vh) translateX(10px); opacity: 0.7; }

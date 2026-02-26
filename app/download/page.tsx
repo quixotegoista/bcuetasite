@@ -7,7 +7,7 @@ import Link from "next/link";
 
 type Platform = null | "mobile" | "pc";
 
-/* ── Android robot icon (centered in phone) ── */
+/* ── Android robot icon ── */
 function AndroidIcon({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="currentColor">
@@ -17,9 +17,9 @@ function AndroidIcon({ className }: { className?: string }) {
 }
 
 /* ── Windows icon ── */
-function WindowsIcon({ className }: { className?: string }) {
+function WindowsIcon({ className, style }: { className?: string; style?: React.CSSProperties }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+    <svg className={className} style={style} viewBox="0 0 24 24" fill="currentColor">
       <path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801" />
     </svg>
   );
@@ -59,8 +59,24 @@ function PcWithWindows() {
         <line x1="48" y1="58" x2="48" y2="72" />
         <line x1="30" y1="72" x2="66" y2="72" strokeLinecap="round" />
       </svg>
-      {/* Centered inside the monitor screen area (y: 2..58, center = 30; x: 4..92, center = 48) */}
-      <WindowsIcon className="absolute h-7 w-7 text-text-secondary" style={{ top: "16px", left: "50%", transform: "translateX(-50%)" }} />
+      <WindowsIcon
+        className="absolute h-7 w-7 text-text-secondary"
+        style={{ top: "16px", left: "50%", transform: "translateX(-50%)" }}
+      />
+    </div>
+  );
+}
+
+/* ── P3R-style horizontal rule ── */
+function P3RDivider() {
+  return (
+    <div className="flex w-full max-w-sm items-center gap-3 opacity-30">
+      <div className="h-px flex-1 bg-gradient-to-r from-transparent via-accent to-transparent" />
+      <div
+        className="h-2 w-2"
+        style={{ clipPath: "polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)", background: "rgba(40,180,240,0.5)" }}
+      />
+      <div className="h-px flex-1 bg-gradient-to-r from-transparent via-accent to-transparent" />
     </div>
   );
 }
@@ -69,15 +85,89 @@ export default function DownloadPage() {
   const [platform, setPlatform] = useState<Platform>(null);
 
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center px-6 py-20 bg-bg">
+    <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 py-20 bg-bg">
+
+      {/* P3R ambient gradient background (static, since WaterOverlay handles scroll on main page) */}
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        {/* Base indigo tint */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background: `linear-gradient(
+              170deg,
+              rgba(4, 12, 48, 0.20) 0%,
+              rgba(2, 8, 36, 0.35) 35%,
+              rgba(1, 4, 22, 0.50) 70%,
+              rgba(0, 2, 14, 0.60) 100%
+            )`,
+          }}
+        />
+        {/* Top cyan glow (P3R signature) */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background: "linear-gradient(to bottom, rgba(60,180,240,0.05) 0%, transparent 40%)",
+          }}
+        />
+        {/* Bottom dark gradient */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background: "linear-gradient(to bottom, transparent 60%, rgba(0,4,20,0.20) 100%)",
+          }}
+        />
+        {/* Soft vignette */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background: "radial-gradient(ellipse 60% 50% at 50% 50%, transparent 10%, rgba(2,6,20,0.30) 60%, rgba(0,2,10,0.55) 100%)",
+          }}
+        />
+        {/* Scan lines */}
+        <div
+          className="absolute inset-0 opacity-[0.03]"
+          style={{
+            backgroundImage: `repeating-linear-gradient(
+              0deg, transparent, transparent 2px,
+              rgba(100,190,255,0.04) 2px, rgba(100,190,255,0.04) 4px
+            )`,
+          }}
+        />
+        {/* Caustic shimmer */}
+        <div className="absolute inset-0 opacity-[0.18] overflow-hidden">
+          <div
+            className="absolute inset-0 animate-caustic-1"
+            style={{
+              backgroundImage: `
+                radial-gradient(ellipse 200px 130px at 15% 25%, rgba(20,190,230,0.12) 0%, transparent 70%),
+                radial-gradient(ellipse 160px 180px at 70% 15%, rgba(40,210,250,0.10) 0%, transparent 70%),
+                radial-gradient(ellipse 180px 150px at 45% 65%, rgba(20,170,210,0.11) 0%, transparent 70%)
+              `,
+            }}
+          />
+          <div
+            className="absolute inset-0 animate-caustic-2"
+            style={{
+              backgroundImage: `
+                radial-gradient(ellipse 170px 140px at 30% 20%, rgba(20,210,210,0.10) 0%, transparent 70%),
+                radial-gradient(ellipse 140px 190px at 75% 45%, rgba(30,170,220,0.09) 0%, transparent 70%)
+              `,
+            }}
+          />
+        </div>
+      </div>
+
       {/* Back link */}
       <motion.div
-        className="absolute top-8 left-8"
+        className="absolute top-8 left-8 z-10"
         initial={{ opacity: 0, x: -10 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.5 }}
       >
-        <Link href="/" className="flex items-center gap-2 text-sm text-text-muted transition-colors hover:text-text-secondary">
+        <Link
+          href="/"
+          className="flex items-center gap-2 text-sm text-text-muted transition-colors hover:text-text-secondary"
+        >
           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
@@ -87,7 +177,7 @@ export default function DownloadPage() {
 
       {/* Title */}
       <motion.div
-        className="mb-16 flex flex-col items-center gap-4 text-center"
+        className="relative z-10 mb-16 flex flex-col items-center gap-4 text-center"
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
@@ -98,181 +188,188 @@ export default function DownloadPage() {
         <p className="max-w-sm text-base leading-relaxed text-text-secondary">
           Selecione sua plataforma para iniciar o download.
         </p>
+        <P3RDivider />
       </motion.div>
 
-      <AnimatePresence mode="wait">
-        {/* ── Platform selection ── */}
-        {platform === null && (
-          <motion.div
-            key="selection"
-            className="flex flex-col items-center gap-8 sm:flex-row sm:gap-12"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.5 }}
-          >
-            {/* Mobile option */}
-            <button onClick={() => setPlatform("mobile")} className="group">
-              <GlassShard shape="shard1" delay={0.1} showCracks={false} rotate={-1}>
-                <div className="flex flex-col items-center gap-5 px-14 py-12">
-                  <PhoneWithAndroid />
-                  <span className="font-display text-lg font-semibold text-text-primary">
-                    Celular
-                  </span>
-                  <span className="text-sm text-text-muted">Android</span>
-                </div>
-              </GlassShard>
-            </button>
-
-            {/* PC option */}
-            <button onClick={() => setPlatform("pc")} className="group">
-              <GlassShard shape="shard4" delay={0.2} showCracks={false} rotate={1.5}>
-                <div className="flex flex-col items-center gap-5 px-14 py-12">
-                  <PcWithWindows />
-                  <span className="font-display text-lg font-semibold text-text-primary">
-                    PC
-                  </span>
-                  <span className="text-sm text-text-muted">Windows</span>
-                </div>
-              </GlassShard>
-            </button>
-          </motion.div>
-        )}
-
-        {/* ── Mobile download ── */}
-        {platform === "mobile" && (
-          <motion.div
-            key="mobile"
-            className="flex flex-col items-center gap-10 text-center"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.5 }}
-          >
-            <GlassShard shape="shard1" delay={0.1} showCracks rotate={-1}>
-              <div className="flex flex-col items-center gap-8 px-12 py-12 sm:px-16 sm:py-14">
-                <PhoneWithAndroid />
-
-                <div className="flex flex-col items-center gap-2">
-                  <span className="font-display text-xl font-semibold text-text-primary">
-                    Glass Sentence
-                  </span>
-                  <span className="text-sm text-text-muted">
-                    Beta · Android
-                  </span>
-                </div>
-
-                <GlassShard shape="shard5" showCracks={false} rotate={0.5} className="w-full max-w-xs">
-                  <a
-                    href="https://pub-c962a5546529475aa7c0c9951a991bf0.r2.dev/com.penal.prototipo-1.0-1771978381-release.apk"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex w-full items-center justify-center gap-3 px-10 py-5 text-base font-medium tracking-wide text-text-primary transition-colors duration-300"
-                  >
-                    <svg
-                      className="h-4 w-4 text-text-secondary"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={2}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"
-                      />
-                    </svg>
-                    Baixar Beta
-                  </a>
-                </GlassShard>
-
-                <p className="text-sm text-text-muted">
-                  Requer Android 8.0+
-                </p>
-              </div>
-            </GlassShard>
-
-            {/* Disclaimer */}
+      <div className="relative z-10">
+        <AnimatePresence mode="wait">
+          {/* ── Platform selection ── */}
+          {platform === null && (
             <motion.div
-              className="max-w-md"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.3 }}
+              key="selection"
+              className="flex flex-col items-center gap-8 sm:flex-row sm:gap-12"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.5 }}
             >
-              <GlassShard shape="shard6" showCracks={false} rotate={0}>
-                <div className="flex flex-col gap-3 px-8 py-8">
-                  <div className="flex items-center gap-2">
-                    <svg className="h-4 w-4 shrink-0 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
-                    </svg>
-                    <span className="text-sm font-medium text-text-primary">Aviso</span>
+              {/* Mobile */}
+              <button onClick={() => setPlatform("mobile")} className="group">
+                <GlassShard shape="shard1" delay={0.1} showCracks={false} rotate={-1}>
+                  <div className="flex flex-col items-center gap-5 px-14 py-12">
+                    <PhoneWithAndroid />
+                    <span className="font-display text-lg font-semibold text-text-primary">
+                      Celular
+                    </span>
+                    <span className="text-sm text-text-muted">Android</span>
                   </div>
-                  <p className="text-sm leading-relaxed text-text-secondary">
-                    Esta build representa uma fase inicial do desenvolvimento. O jogo evoluiu consideravelmente desde
-                    esta versão e não reflete a qualidade do produto final.
-                  </p>
-                </div>
-              </GlassShard>
+                </GlassShard>
+              </button>
+
+              {/* PC */}
+              <button onClick={() => setPlatform("pc")} className="group">
+                <GlassShard shape="shard4" delay={0.2} showCracks={false} rotate={1.5}>
+                  <div className="flex flex-col items-center gap-5 px-14 py-12">
+                    <PcWithWindows />
+                    <span className="font-display text-lg font-semibold text-text-primary">
+                      PC
+                    </span>
+                    <span className="text-sm text-text-muted">Windows</span>
+                  </div>
+                </GlassShard>
+              </button>
             </motion.div>
+          )}
 
-            <button
-              onClick={() => setPlatform(null)}
-              className="flex items-center gap-2 text-sm text-text-muted transition-colors hover:text-text-secondary"
+          {/* ── Mobile download ── */}
+          {platform === "mobile" && (
+            <motion.div
+              key="mobile"
+              className="flex flex-col items-center gap-10 text-center"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.5 }}
             >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-              </svg>
-              Voltar para plataformas
-            </button>
-          </motion.div>
-        )}
+              <GlassShard shape="shard1" delay={0.1} showCracks rotate={-1}>
+                <div className="flex flex-col items-center gap-8 px-12 py-12 sm:px-16 sm:py-14">
+                  <PhoneWithAndroid />
 
-        {/* ── PC (not available) ── */}
-        {platform === "pc" && (
-          <motion.div
-            key="pc"
-            className="flex flex-col items-center gap-10 text-center"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.5 }}
-          >
-            <GlassShard shape="shard4" delay={0.1} showCracks rotate={1.5}>
-              <div className="flex flex-col items-center gap-8 px-12 py-12 sm:px-16 sm:py-14">
-                <PcWithWindows />
-
-                <div className="flex flex-col items-center gap-2">
-                  <span className="font-display text-xl font-semibold text-text-primary">
-                    PC (Windows)
-                  </span>
-                </div>
-
-                <div className="flex flex-col items-center gap-4">
-                  <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-text-muted" />
-                    <span className="text-sm font-medium tracking-wide text-text-muted uppercase">
-                      Indisponível
+                  <div className="flex flex-col items-center gap-2">
+                    <span className="font-display text-xl font-semibold text-text-primary">
+                      Glass Sentence
+                    </span>
+                    <span className="text-sm text-text-muted">
+                      {'Beta · Android'}
                     </span>
                   </div>
-                  <p className="max-w-xs text-sm leading-relaxed text-text-secondary">
-                    No momento, a versão beta está disponível exclusivamente para Android. A versão para Windows será lançada junto ao Capítulo 1.
+
+                  <P3RDivider />
+
+                  <GlassShard shape="shard5" showCracks={false} rotate={0.5} className="w-full max-w-xs">
+                    <a
+                      href="https://pub-c962a5546529475aa7c0c9951a991bf0.r2.dev/com.penal.prototipo-1.0-1771978381-release.apk"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex w-full items-center justify-center gap-3 px-10 py-5 text-base font-medium tracking-wide text-text-primary transition-colors duration-300"
+                    >
+                      <svg
+                        className="h-4 w-4 text-text-secondary"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"
+                        />
+                      </svg>
+                      Baixar Beta
+                    </a>
+                  </GlassShard>
+
+                  <p className="text-sm text-text-muted">
+                    Requer Android 8.0+
                   </p>
                 </div>
-              </div>
-            </GlassShard>
+              </GlassShard>
 
-            <button
-              onClick={() => setPlatform(null)}
-              className="flex items-center gap-2 text-sm text-text-muted transition-colors hover:text-text-secondary"
+              {/* Disclaimer */}
+              <motion.div
+                className="max-w-md"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.3 }}
+              >
+                <GlassShard shape="shard6" showCracks={false} rotate={0}>
+                  <div className="flex flex-col gap-3 px-8 py-8">
+                    <div className="flex items-center gap-2">
+                      <svg className="h-4 w-4 shrink-0 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                      </svg>
+                      <span className="text-sm font-medium text-text-primary">Aviso</span>
+                    </div>
+                    <p className="text-sm leading-relaxed text-text-secondary">
+                      Esta build representa uma fase inicial do desenvolvimento. O jogo evoluiu consideravelmente desde
+                      esta versão e não reflete a qualidade do produto final.
+                    </p>
+                  </div>
+                </GlassShard>
+              </motion.div>
+
+              <button
+                onClick={() => setPlatform(null)}
+                className="flex items-center gap-2 text-sm text-text-muted transition-colors hover:text-text-secondary"
+              >
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+                Voltar para plataformas
+              </button>
+            </motion.div>
+          )}
+
+          {/* ── PC (not available) ── */}
+          {platform === "pc" && (
+            <motion.div
+              key="pc"
+              className="flex flex-col items-center gap-10 text-center"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.5 }}
             >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-              </svg>
-              Voltar para plataformas
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              <GlassShard shape="shard4" delay={0.1} showCracks rotate={1.5}>
+                <div className="flex flex-col items-center gap-8 px-12 py-12 sm:px-16 sm:py-14">
+                  <PcWithWindows />
+
+                  <div className="flex flex-col items-center gap-2">
+                    <span className="font-display text-xl font-semibold text-text-primary">
+                      PC (Windows)
+                    </span>
+                  </div>
+
+                  <P3RDivider />
+
+                  <div className="flex flex-col items-center gap-4">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2 w-2 rounded-full bg-text-muted" />
+                      <span className="text-sm font-medium tracking-wide text-text-muted uppercase">
+                        Indisponível
+                      </span>
+                    </div>
+                    <p className="max-w-xs text-sm leading-relaxed text-text-secondary">
+                      No momento, a versão beta está disponível exclusivamente para Android. A versão para Windows será lançada junto ao Capítulo 1.
+                    </p>
+                  </div>
+                </div>
+              </GlassShard>
+
+              <button
+                onClick={() => setPlatform(null)}
+                className="flex items-center gap-2 text-sm text-text-muted transition-colors hover:text-text-secondary"
+              >
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+                Voltar para plataformas
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </main>
   );
 }

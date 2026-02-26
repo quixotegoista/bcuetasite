@@ -1,23 +1,22 @@
 "use client";
 
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useState } from "react";
 
 /**
  * Persona 3 Reload–faithful underwater ambient system.
  *
- * Recreates the key layers of P3R's menu background:
- *  1. Base blue tint with color grading (luminance → blue gradient)
- *  2. Sinusoidal distortion effect (simulated via CSS transforms)
- *  3. Multi-layer caustic patterns (intersecting noise patterns, stepping)
- *  4. Gradient overlays: light-cyan top → transparent, transparent → dark-blue bottom
- *  5. Floating confetti polygons (additive blend, random rotation)
- *  6. Water bubbles (classic, with border highlights)
- *  7. Luminous particles (P3R supernatural motes)
- *  8. Moonlight glow source
- *  9. Scan-line overlay for cinematic Atlus feel
- *  10. Deep-pressure vignette with blue edge glow
+ * Key P3R layers:
+ *  1. Blue color grading (deep indigo base)
+ *  2. Sinusoidal distortion (wave shimmer via CSS transforms)
+ *  3. Multi-layer caustics (intersecting cyan blobs with stepped flicker)
+ *  4. Gradient overlays: light-cyan top → dark-blue bottom
+ *  5. Floating confetti polygons (additive blend screen)
+ *  6. Water bubbles + luminous particles
+ *  7. Scan-line + vignette
  *
- * Depth (0→1) driven by scroll — all layers intensify as you go deeper.
+ * All layers visible at a consistent baseline from the start,
+ * intensifying gradually with scroll — no sudden pop-ins.
+ * No moon/glow source per user request.
  */
 export function WaterOverlay() {
   const [depth, setDepth] = useState(0);
@@ -59,7 +58,6 @@ export function WaterOverlay() {
       duration: 12 + Math.random() * 20,
       delay: Math.random() * 10,
       opacity: 0.03 + Math.random() * 0.06,
-      // Triangle, diamond, or pentagon
       shape: Math.floor(Math.random() * 3),
     }))
   );
@@ -73,33 +71,40 @@ export function WaterOverlay() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Derived values — tuned to feel more like P3R
-  const baseTint      = Math.min(1, depth * 0.85);
-  const caustics      = Math.max(0, (depth - 0.06) / 0.40);
-  const vignette      = Math.max(0, (depth - 0.25) / 0.45);
-  const moonRays      = Math.max(0, (depth - 0.12) / 0.40);
-  const deepAbyss     = Math.max(0, (depth - 0.50) / 0.50);
-  const bubbleAlpha   = 0.25 + depth * 0.70;
-  const particleAlpha = 0.15 + depth * 0.70;
-  const scanLines     = Math.max(0, (depth - 0.06) / 0.50);
-  const confettiAlpha = 0.10 + depth * 0.50;
-  const distortion    = Math.max(0, (depth - 0.05) / 0.50);
-  const gradients     = Math.max(0, (depth - 0.10) / 0.50);
+  // --- Derived values ---
+  // P3R style: everything has a visible baseline from the start,
+  // then smoothly intensifies. No sudden thresholds.
+  const t = depth; // 0→1
+
+  // Smooth ramp helper: starts at `base`, reaches `base + range` at depth=1
+  const ramp = (base: number, range: number) => base + t * range;
+
+  const baseTintOpacity   = ramp(0.10, 0.30);   // always a slight blue tint
+  const causticsOpacity   = ramp(0.25, 0.85);    // caustics visible from start
+  const distortionOpacity = ramp(0.04, 0.10);    // subtle wave always present
+  const gradientOpacity   = ramp(0.12, 0.35);    // P3R top-cyan/bottom-dark always on
+  const vignetteOpacity   = ramp(0.08, 0.70);    // light vignette from start
+  const edgeGlowOpacity   = ramp(0.06, 0.40);    // edge glow always subtle
+  const abyssOpacity      = ramp(0.0, 0.50);     // only deepens at bottom
+  const scanLineOpacity   = ramp(0.03, 0.06);    // scan lines always faintly present
+  const confettiOpacity   = ramp(0.15, 0.45);    // confetti always floating
+  const bubbleOpacity     = ramp(0.25, 0.65);    // bubbles always rising
+  const particleOpacity   = ramp(0.18, 0.60);    // particles always glowing
 
   const confettiClips = [
-    "polygon(50% 0%, 0% 100%, 100% 100%)",           // triangle
-    "polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)",   // diamond
-    "polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)", // pentagon
+    "polygon(50% 0%, 0% 100%, 100% 100%)",
+    "polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)",
+    "polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)",
   ];
 
   return (
     <div className="pointer-events-none fixed inset-0 z-50" aria-hidden="true">
 
-      {/* 1. Base blue color grading — P3R deep blue tint */}
+      {/* 1. Base blue color grading */}
       <div
-        className="absolute inset-0 transition-opacity duration-700"
+        className="absolute inset-0"
         style={{
-          opacity: 0.07 + baseTint * 0.32,
+          opacity: baseTintOpacity,
           background: `linear-gradient(
             170deg,
             rgba(4, 12, 48, 0.50) 0%,
@@ -110,64 +115,52 @@ export function WaterOverlay() {
         }}
       />
 
-      {/* 2. Sinusoidal distortion layer — simulated wave effect */}
+      {/* 2. Sinusoidal wave distortion */}
       <div
-        className="absolute inset-0 transition-opacity duration-1000"
-        style={{ opacity: distortion * 0.12 }}
+        className="absolute inset-0"
+        style={{ opacity: distortionOpacity }}
       >
         <div
           className="absolute inset-0"
           style={{
             animation: "p3r-wave-distortion 6s ease-in-out infinite",
-            background: `
-              repeating-linear-gradient(
-                0deg,
-                transparent,
-                transparent 40px,
-                rgba(40,160,220,0.015) 40px,
-                rgba(40,160,220,0.015) 42px
-              )
-            `,
+            background: `repeating-linear-gradient(
+              0deg, transparent, transparent 40px,
+              rgba(40,160,220,0.018) 40px, rgba(40,160,220,0.018) 42px
+            )`,
           }}
         />
         <div
           className="absolute inset-0"
           style={{
             animation: "p3r-wave-distortion-2 8s ease-in-out infinite",
-            background: `
-              repeating-linear-gradient(
-                90deg,
-                transparent,
-                transparent 60px,
-                rgba(20,140,200,0.012) 60px,
-                rgba(20,140,200,0.012) 62px
-              )
-            `,
+            background: `repeating-linear-gradient(
+              90deg, transparent, transparent 60px,
+              rgba(20,140,200,0.014) 60px, rgba(20,140,200,0.014) 62px
+            )`,
           }}
         />
       </div>
 
-      {/* 3. P3R Caustic layers — intersecting patterns, more vivid */}
+      {/* 3. P3R Caustic layers */}
       <div
-        className="absolute inset-0 overflow-hidden transition-opacity duration-1000"
-        style={{ opacity: caustics * 1.2 }}
+        className="absolute inset-0 overflow-hidden"
+        style={{ opacity: causticsOpacity }}
       >
         <P3RCausticLayer />
       </div>
 
-      {/* 4. Gradient overlays — P3R signature: light-cyan top, dark-blue bottom */}
+      {/* 4. Gradient overlays — P3R: light-cyan top, dark-blue bottom */}
       <div
-        className="absolute inset-0 transition-opacity duration-1000"
-        style={{ opacity: gradients * 0.40 }}
+        className="absolute inset-0"
+        style={{ opacity: gradientOpacity }}
       >
-        {/* Light cyan → transparent (top) */}
         <div
           className="absolute inset-0"
           style={{
             background: "linear-gradient(to bottom, rgba(60,180,240,0.08) 0%, rgba(40,160,220,0.04) 25%, transparent 50%)",
           }}
         />
-        {/* Transparent → dark blue (bottom) */}
         <div
           className="absolute inset-0"
           style={{
@@ -176,74 +169,46 @@ export function WaterOverlay() {
         />
       </div>
 
-      {/* 5. Moonlight rays + glow source */}
+      {/* 5. Vignette — deep blue edge */}
       <div
-        className="absolute inset-0 transition-opacity duration-1000"
-        style={{ opacity: moonRays * 0.25 }}
-      >
-        <div
-          className="absolute -top-20 -right-20 h-[140%] w-[140%]"
-          style={{
-            background: `
-              linear-gradient(215deg, transparent 34%, rgba(140,210,255,0.08) 35%, transparent 37%),
-              linear-gradient(220deg, transparent 41%, rgba(100,190,240,0.06) 42%, transparent 43.5%),
-              linear-gradient(210deg, transparent 27%, rgba(160,220,255,0.07) 28%, transparent 29.5%),
-              linear-gradient(225deg, transparent 49%, rgba(80,170,230,0.05) 50%, transparent 51.5%),
-              linear-gradient(218deg, transparent 54%, rgba(120,200,255,0.045) 55%, transparent 56.5%)
-            `,
-          }}
-        />
-        <div
-          className="absolute -top-16 -right-16 h-72 w-72 rounded-full"
-          style={{
-            background: "radial-gradient(circle, rgba(140,210,255,0.12) 0%, rgba(80,150,210,0.05) 40%, transparent 70%)",
-            animation: "moon-pulse 8s ease-in-out infinite",
-          }}
-        />
-      </div>
-
-      {/* 6. Vignette — deep blue edge glow (P3R signature) */}
-      <div
-        className="absolute inset-0 transition-opacity duration-1000"
+        className="absolute inset-0"
         style={{
-          opacity: vignette,
-          background: "radial-gradient(ellipse 54% 44% at 50% 50%, transparent 6%, rgba(4,10,32,0.58) 46%, rgba(2,5,18,0.90) 76%, rgba(0,2,10,0.97) 100%)",
+          opacity: vignetteOpacity,
+          background: "radial-gradient(ellipse 56% 46% at 50% 50%, transparent 8%, rgba(4,10,32,0.50) 48%, rgba(2,5,18,0.85) 78%, rgba(0,2,10,0.96) 100%)",
         }}
       />
+      {/* Blue edge glow */}
       <div
-        className="absolute inset-0 transition-opacity duration-1000"
+        className="absolute inset-0"
         style={{
-          opacity: vignette * 0.50,
-          boxShadow: "inset 0 0 150px 55px rgba(20,70,150,0.20), inset 0 0 280px 100px rgba(10,35,90,0.14)",
+          opacity: edgeGlowOpacity,
+          boxShadow: "inset 0 0 140px 50px rgba(20,70,150,0.18), inset 0 0 260px 90px rgba(10,35,90,0.12)",
         }}
       />
 
-      {/* 7. Deep abyss */}
+      {/* 6. Deep abyss (only at bottom of page) */}
       <div
-        className="absolute inset-0 transition-opacity duration-1000"
+        className="absolute inset-0"
         style={{
-          opacity: deepAbyss * 0.55,
-          background: "linear-gradient(to bottom, transparent 0%, rgba(0,4,18,0.65) 50%, rgba(0,2,12,0.92) 100%)",
+          opacity: abyssOpacity,
+          background: "linear-gradient(to bottom, transparent 0%, rgba(0,4,18,0.60) 50%, rgba(0,2,12,0.90) 100%)",
         }}
       />
 
-      {/* 8. Scan-lines — Atlus cinematic texture */}
+      {/* 7. Scan-lines */}
       <div
-        className="absolute inset-0 transition-opacity duration-1000"
+        className="absolute inset-0"
         style={{
-          opacity: scanLines * 0.08,
+          opacity: scanLineOpacity,
           backgroundImage: `repeating-linear-gradient(
-            0deg,
-            transparent,
-            transparent 2px,
-            rgba(100,190,255,0.04) 2px,
-            rgba(100,190,255,0.04) 4px
+            0deg, transparent, transparent 2px,
+            rgba(100,190,255,0.04) 2px, rgba(100,190,255,0.04) 4px
           )`,
         }}
       />
 
-      {/* 9. Confetti polygons — P3R additive-blend floating shapes */}
-      <div className="absolute inset-0 overflow-hidden" style={{ opacity: confettiAlpha }}>
+      {/* 8. Confetti polygons */}
+      <div className="absolute inset-0 overflow-hidden" style={{ opacity: confettiOpacity }}>
         {confetti.map((c) => (
           <div
             key={`confetti-${c.id}`}
@@ -264,8 +229,8 @@ export function WaterOverlay() {
         ))}
       </div>
 
-      {/* 10. Water bubbles — classic underwater, with P3R cyan tint */}
-      <div className="absolute inset-0 overflow-hidden" style={{ opacity: bubbleAlpha }}>
+      {/* 9. Water bubbles */}
+      <div className="absolute inset-0 overflow-hidden" style={{ opacity: bubbleOpacity }}>
         {bubbles.map((b) => (
           <div
             key={`bubble-${b.id}`}
@@ -284,8 +249,8 @@ export function WaterOverlay() {
         ))}
       </div>
 
-      {/* 11. Luminous particles — P3R supernatural motes */}
-      <div className="absolute inset-0 overflow-hidden" style={{ opacity: particleAlpha }}>
+      {/* 10. Luminous particles */}
+      <div className="absolute inset-0 overflow-hidden" style={{ opacity: particleOpacity }}>
         {particles.map((p) => (
           <div
             key={`particle-${p.id}`}
@@ -308,15 +273,11 @@ export function WaterOverlay() {
   );
 }
 
-/**
- * P3R-faithful caustic layer.
- * Uses 4 layers instead of 3 — adds a "bright flicker" layer that simulates
- * the stepped-time caustic look from the original (intersection of noise patterns).
- */
+/** P3R caustic layer with 4 intersecting drift layers */
 function P3RCausticLayer() {
   return (
     <div className="relative h-full w-full">
-      {/* Layer 1 — bright cyan blobs, fast drift */}
+      {/* Layer 1 — bright cyan, fast drift */}
       <div
         className="absolute inset-0 animate-caustic-1"
         style={{

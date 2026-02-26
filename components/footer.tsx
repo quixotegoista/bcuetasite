@@ -35,7 +35,7 @@ export function Footer() {
         >
           <Link
             href="/sneak-peeks"
-            className="group flex items-center gap-1.5 text-[11px] tracking-[0.18em] uppercase text-text-muted/30 transition-colors duration-500 hover:text-text-muted"
+            className="group flex items-center gap-1.5 text-[11px] tracking-[0.18em] uppercase text-text-primary transition-colors duration-500 hover:text-text-secondary"
           >
             <svg
               className="h-3 w-3 opacity-50 transition-opacity group-hover:opacity-100"

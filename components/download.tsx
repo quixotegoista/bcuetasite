@@ -32,7 +32,7 @@ export function Download() {
             viewport={{ once: true }}
             transition={{ duration: 0.55, delay: 0.1 }}
           >
-            Disponivel para download. Selecione sua plataforma e comece a jogar.
+            Disponível para download. Selecione sua plataforma e comece a jogar.
           </motion.p>
 
           <motion.div

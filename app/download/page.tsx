@@ -209,7 +209,7 @@ export default function DownloadPage() {
                   </div>
                   <p className="text-sm leading-relaxed text-text-secondary">
                     Esta build representa uma fase inicial do desenvolvimento. O jogo evoluiu consideravelmente desde
-                    esta versao e nao reflete a qualidade do produto final.
+                    esta versão e não reflete a qualidade do produto final.
                   </p>
                 </div>
               </GlassShard>
@@ -251,11 +251,11 @@ export default function DownloadPage() {
                   <div className="flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full bg-text-muted" />
                     <span className="text-sm font-medium tracking-wide text-text-muted uppercase">
-                      Indisponivel
+                      Indisponível
                     </span>
                   </div>
                   <p className="max-w-xs text-sm leading-relaxed text-text-secondary">
-                    No momento, a versao beta esta disponivel exclusivamente para Android. A versao para Windows sera lancada junto ao Capitulo 1.
+                    No momento, a versão beta está disponível exclusivamente para Android. A versão para Windows será lançada junto ao Capítulo 1.
                   </p>
                 </div>
               </div>

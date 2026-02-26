@@ -5,23 +5,23 @@ import { GlassShard, type ShardShape } from "./glass-shard";
 
 const features: { title: string; text: string; shape: ShardShape; rot: number }[] = [
   {
-    title: "Misterio",
-    text: "Cada fragmento da narrativa esconde pistas e conexoes. A verdade se revela gradualmente, para quem souber procurar.",
+    title: "Mistério",
+    text: "Cada fragmento da narrativa esconde pistas e conexões. A verdade se revela gradualmente, para quem souber procurar.",
     shape: "shard1", rot: -2,
   },
   {
     title: "Humor",
-    text: "Dialogos afiados e situacoes inesperadas quebram a tensao. Glass Sentence nao se leva a serio o tempo todo, e esse e o charme.",
+    text: "Diálogos afiados e situações inesperadas quebram a tensão. Glass Sentence não se leva a sério o tempo todo — e esse é o charme.",
     shape: "shard4", rot: 2.5,
   },
   {
     title: "Escolhas",
-    text: "Suas decisoes moldam a experiencia e direcionam o rumo da historia. Cada caminho revela facetas diferentes da narrativa.",
+    text: "Suas decisões moldam a experiência e direcionam o rumo da história. Cada caminho revela facetas diferentes da narrativa.",
     shape: "shard6", rot: -1.5,
   },
   {
     title: "Visual Novel",
-    text: "Uma experiencia narrativa interativa com foco em historia, personagens e atmosfera. Leia, escolha e descubra.",
+    text: "Uma experiência narrativa interativa com foco em história, personagens e atmosfera. Leia, escolha e descubra.",
     shape: "shard3", rot: 3,
   },
 ];

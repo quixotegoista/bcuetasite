@@ -9,20 +9,20 @@ const steps: {
 }[] = [
   {
     label: "Atual",
-    title: "Beta Publica",
-    text: "Uma versao preliminar esta disponivel para download. Ela representa um estagio inicial do desenvolvimento e serve como uma amostra da proposta do projeto.",
+    title: "Beta Pública",
+    text: "Uma versão preliminar está disponível para download. Ela representa um estágio inicial do desenvolvimento e serve como uma amostra da proposta do projeto.",
     shape: "shard1", rot: -1.5, active: true,
   },
   {
-    label: "Proximo",
-    title: "Capitulo 1",
-    text: "O primeiro capitulo completo trara a experiencia integral de Glass Sentence, com narrativa, sistemas e qualidade visual finalizados.",
+    label: "Próximo",
+    title: "Capítulo 1",
+    text: "O primeiro capítulo completo trará a experiência integral de Glass Sentence, com narrativa, sistemas e qualidade visual finalizados.",
     shape: "shard4", rot: 2, active: false,
   },
   {
     label: "Em seguida",
-    title: "Preview do Capitulo Seguinte",
-    text: "Apos cada lancamento oficial, uma preview antecipada do proximo capitulo sera disponibilizada. Esse ciclo se repetira ao longo de todo o desenvolvimento.",
+    title: "Preview do Capítulo Seguinte",
+    text: "Após cada lançamento oficial, uma preview antecipada do próximo capítulo será disponibilizada. Esse ciclo se repetirá ao longo de todo o desenvolvimento.",
     shape: "shard6", rot: -2.5, active: false,
   },
 ];
@@ -96,7 +96,7 @@ export function Roadmap() {
           viewport={{ once: true }}
           transition={{ delay: 0.4 }}
         >
-          O ciclo de lancamento segue esse modelo: versao oficial seguida de preview do proximo capitulo.
+          O ciclo de lançamento segue esse modelo: versão oficial seguida de preview do próximo capítulo.
         </motion.p>
       </div>
     </section>

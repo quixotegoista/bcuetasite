@@ -70,6 +70,35 @@
   50%      { opacity: 1; transform: scale(1.08); }
 }
 
+@keyframes confetti-float {
+  0%   { transform: rotate(var(--tw-rotate, 0deg)) translateY(0) translateX(0); opacity: 0.3; }
+  25%  { transform: rotate(calc(var(--tw-rotate, 0deg) + 45deg)) translateY(-15vh) translateX(10px); opacity: 0.7; }
+  50%  { transform: rotate(calc(var(--tw-rotate, 0deg) + 90deg)) translateY(-5vh) translateX(-8px); opacity: 0.5; }
+  75%  { transform: rotate(calc(var(--tw-rotate, 0deg) + 135deg)) translateY(-20vh) translateX(6px); opacity: 0.8; }
+  100% { transform: rotate(calc(var(--tw-rotate, 0deg) + 180deg)) translateY(0) translateX(0); opacity: 0.3; }
+}
+
+@keyframes p3r-wave-distortion {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  25%      { transform: translateY(3px) scaleY(1.003); }
+  50%      { transform: translateY(-2px) scaleY(0.997); }
+  75%      { transform: translateY(4px) scaleY(1.005); }
+}
+
+@keyframes p3r-wave-distortion-2 {
+  0%, 100% { transform: translateX(0) scaleX(1); }
+  33%      { transform: translateX(2px) scaleX(1.002); }
+  66%      { transform: translateX(-3px) scaleX(0.998); }
+}
+
+@keyframes caustic-flicker {
+  0%   { opacity: 0.4; transform: translate(0, 0) scale(1); }
+  25%  { opacity: 0.8; transform: translate(8px, -5px) scale(1.05); }
+  50%  { opacity: 0.3; transform: translate(-4px, 6px) scale(0.96); }
+  75%  { opacity: 0.9; transform: translate(5px, 3px) scale(1.02); }
+  100% { opacity: 0.4; transform: translate(0, 0) scale(1); }
+}
+
 @layer base {
   * { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
   ::selection { background: rgba(26,111,168,0.18); color: var(--color-text-primary); }

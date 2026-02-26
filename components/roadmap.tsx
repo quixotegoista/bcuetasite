@@ -2,29 +2,12 @@
 
 import { motion } from "framer-motion";
 import { GlassShard, type ShardShape } from "./glass-shard";
+import { ROADMAP } from "@/content";
 
-const steps: {
-  label: string; title: string; text: string;
-  shape: ShardShape; rot: number; active: boolean;
-}[] = [
-  {
-    label: "Atual",
-    title: "Beta Pública",
-    text: "Uma versão preliminar está disponível para download. Ela representa um estágio inicial do desenvolvimento e serve como uma amostra da proposta do projeto.",
-    shape: "shard1", rot: -1.5, active: true,
-  },
-  {
-    label: "Próximo",
-    title: "Capítulo 1",
-    text: "O primeiro capítulo completo trará a experiência integral de Glass Sentence, com narrativa, sistemas e qualidade visual finalizados.",
-    shape: "shard4", rot: 2, active: false,
-  },
-  {
-    label: "Em seguida",
-    title: "Preview do Capítulo Seguinte",
-    text: "Após cada lançamento oficial, uma preview antecipada do próximo capítulo será disponibilizada. Esse ciclo se repetirá ao longo de todo o desenvolvimento.",
-    shape: "shard6", rot: -2.5, active: false,
-  },
+const SHAPES: { shape: ShardShape; rot: number }[] = [
+  { shape: "shard1", rot: -1.5 },
+  { shape: "shard4", rot: 2 },
+  { shape: "shard6", rot: -2.5 },
 ];
 
 function Dot({ active }: { active: boolean }) {
@@ -52,24 +35,26 @@ export function Roadmap() {
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <span className="font-display text-[0.65rem] tracking-[0.42em] uppercase text-text-muted">02</span>
+          <span className="font-display text-[0.65rem] tracking-[0.42em] uppercase text-text-muted">
+            {ROADMAP.sectionNumber}
+          </span>
           <h2 className="font-display italic text-3xl tracking-tight text-text-primary sm:text-4xl">
-            Lançamentos
+            {ROADMAP.sectionTitle}
           </h2>
           <div className="flex-1 h-px bg-gradient-to-r from-border-glass-hover to-transparent" />
         </motion.div>
 
         <div className="flex flex-col gap-12">
-          {steps.map((step, i) => (
+          {ROADMAP.steps.map((step, i) => (
             <div key={step.title} className="relative flex items-start gap-6">
               <div className="relative z-10 mt-12 flex shrink-0 items-start sm:mt-14">
                 <Dot active={step.active} />
               </div>
-              {i < steps.length - 1 && (
+              {i < ROADMAP.steps.length - 1 && (
                 <div className="absolute left-[5px] top-14 h-full w-px bg-gradient-to-b from-border-glass-hover via-border-glass to-transparent sm:top-16" />
               )}
               <div className="flex-1">
-                <GlassShard shape={step.shape} delay={i * 0.12} rotate={step.rot}>
+                <GlassShard shape={SHAPES[i % SHAPES.length].shape} delay={i * 0.12} rotate={SHAPES[i % SHAPES.length].rot}>
                   <div className="flex flex-col gap-3 px-10 py-11 sm:px-14 sm:py-13">
                     <span className={`text-[11px] font-medium tracking-[0.22em] uppercase ${
                       step.active ? "text-text-primary" : "text-text-muted"
@@ -96,7 +81,7 @@ export function Roadmap() {
           viewport={{ once: true }}
           transition={{ delay: 0.4 }}
         >
-          O ciclo de lançamento segue esse modelo: versão oficial seguida de preview do próximo capítulo.
+          {ROADMAP.footerNote}
         </motion.p>
       </div>
     </section>

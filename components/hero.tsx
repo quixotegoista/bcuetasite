@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { GlassShard } from "./glass-shard";
 import { BrokenScale } from "./broken-scale";
+import { HERO } from "@/content";
 
 const BG_SHARDS = [
   { top: "4%",  left: "2%",   w: 190, h: 150, shape: "shard1" as const, rot: -20 },
@@ -57,7 +58,7 @@ export function Hero() {
           <GlassShard shape="shard2" showCracks={false} delay={0.5} rotate={0}>
             <div className="px-8 py-3">
               <span className="text-xs tracking-[0.28em] uppercase text-text-secondary">
-                Visual Novel
+                {HERO.tag}
               </span>
             </div>
           </GlassShard>
@@ -70,8 +71,8 @@ export function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.65, ease: [0.22, 1, 0.36, 1] }}
         >
-          <span className="block">Glass</span>
-          <span className="block text-text-secondary">Sentence</span>
+          <span className="block">{HERO.title.line1}</span>
+          <span className="block text-text-secondary">{HERO.title.line2}</span>
         </motion.h1>
 
         {/* Subtitle */}
@@ -81,7 +82,7 @@ export function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.65, delay: 0.85 }}
         >
-          Uma visual novel sobre fragmentos de memória, identidade e as verdades que preferimos esquecer.
+          {HERO.subtitle}
         </motion.p>
 
         {/* CTA */}
@@ -95,7 +96,7 @@ export function Hero() {
             <GlassShard shape="shard5" delay={1.05} showCracks={false} rotate={1}>
               <span className="flex items-center gap-3 px-14 py-5">
                 <span className="relative z-10 text-base font-medium tracking-wide text-text-primary">
-                  Baixar
+                  {HERO.cta}
                 </span>
                 <svg className="relative z-10 h-4 w-4 text-text-secondary"
                   fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

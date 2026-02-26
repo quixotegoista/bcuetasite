@@ -17,7 +17,7 @@ const crimson = Crimson_Text({
 export const metadata: Metadata = {
   title: "Glass Sentence - Visual Novel",
   description:
-    "Glass Sentence - uma visual novel de misterio e humor. Baixe o APK.",
+    "Glass Sentence — uma visual novel sobre mistério, humor e memórias fragmentadas.",
 };
 
 export const viewport: Viewport = {

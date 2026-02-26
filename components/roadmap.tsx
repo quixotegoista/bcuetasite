@@ -9,7 +9,7 @@ const steps: {
 }[] = [
   {
     label: "Agora",
-    title: "APK disponível",
+    title: "Beta disponível",
     text: "Uma versão antiga está disponível pra baixar. Não é a versão final, mas dá pra ter uma ideia do jogo.",
     shape: "shard1", rot: -1.5, active: true,
   },

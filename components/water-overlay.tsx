@@ -3,27 +3,33 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Always-underwater ambient system.
- * No transition — you're already submerged.
- * Depth (0→1) driven by scroll: effects intensify as you go deeper.
+ * Persona 3 Reload–inspired underwater/Dark Hour ambient system.
  *
- * Layers:
- *  1. Base underwater tint (always present, deepens with depth)
- *  2. CSS caustics (3-layer animated blobs, fade in past depth 0.2)
- *  3. Canvas bubbles (sparse at top, dense + fast at bottom)
- *  4. Deep-pressure vignette (activates past depth 0.45)
- *  5. Subtle god-ray streaks (activates past depth 0.3)
+ * Key aesthetic differences from generic underwater:
+ *  - Deep indigo / midnight blue tones instead of grey-teal
+ *  - Bright cyan/turquoise caustic highlights — more vivid, almost neon
+ *  - Moonlight god-rays: silvery-white streaks from upper-right
+ *  - Subtle scan-line / film grain overlay for that Atlus cinematic feel
+ *  - Pulsing "Dark Hour" vignette with a faint blue glow at edges
+ *  - Bubbles replaced with floating luminous particles (like P3R's supernatural atmosphere)
+ *
+ * Depth (0→1) still driven by scroll.
  */
 export function WaterOverlay() {
   const [depth, setDepth] = useState(0);
-  const [bubbles] = useState(() =>
-    Array.from({ length: 35 }, (_, i) => ({
+  const [particles] = useState(() =>
+    Array.from({ length: 40 }, (_, i) => ({
       id: i,
       left: Math.random() * 100,
-      size: 1.5 + Math.random() * 5,
-      delay: Math.random() * 14,
-      duration: 7 + Math.random() * 10,
-      opacity: 0.05 + Math.random() * 0.10,
+      size: 1 + Math.random() * 3,
+      delay: Math.random() * 16,
+      duration: 8 + Math.random() * 12,
+      opacity: 0.04 + Math.random() * 0.12,
+      // Some particles drift sideways (P3R supernatural feel)
+      drift: (Math.random() - 0.5) * 30,
+      // Color variation: cyan vs turquoise vs white
+      hue: 180 + Math.random() * 40, // 180-220 range
+      saturation: 60 + Math.random() * 40,
     }))
   );
 
@@ -36,91 +42,124 @@ export function WaterOverlay() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Derived opacities — all computed from depth
-  const baseTint    = Math.min(1, depth * 0.7);            // 0 → 0.7
-  const caustics    = Math.max(0, (depth - 0.18) / 0.55);  // starts at 18%
-  const vignette    = Math.max(0, (depth - 0.40) / 0.55);  // starts at 40%
-  const rays        = Math.max(0, (depth - 0.28) / 0.55);  // starts at 28%
-  const deepAbyss   = Math.max(0, (depth - 0.55) / 0.45);  // starts at 55%
-  const bubbleAlpha = 0.15 + depth * 0.75;                 // always some, more at depth
+  // Derived values
+  const baseTint     = Math.min(1, depth * 0.75);
+  const caustics     = Math.max(0, (depth - 0.12) / 0.50);
+  const vignette     = Math.max(0, (depth - 0.35) / 0.50);
+  const moonRays     = Math.max(0, (depth - 0.20) / 0.50);
+  const deepAbyss    = Math.max(0, (depth - 0.50) / 0.50);
+  const particleAlpha = 0.2 + depth * 0.7;
+  const scanLines    = Math.max(0, (depth - 0.10) / 0.60);
 
   return (
     <div className="pointer-events-none fixed inset-0 z-50" aria-hidden="true">
 
-      {/* ── 1. Base tint — always faint, deepens ── */}
+      {/* 1. Base indigo tint -- P3R Dark Hour palette */}
       <div
         className="absolute inset-0 transition-opacity duration-700"
         style={{
-          opacity: 0.06 + baseTint * 0.22,
+          opacity: 0.05 + baseTint * 0.25,
           background: `linear-gradient(
-            to bottom,
-            rgba(4, 18, 38, 0.5) 0%,
-            rgba(2, 10, 24, 0.8) 60%,
-            rgba(1, 5, 14, 0.95) 100%
+            170deg,
+            rgba(8, 12, 42, 0.4) 0%,
+            rgba(4, 8, 32, 0.7) 40%,
+            rgba(2, 4, 20, 0.9) 75%,
+            rgba(0, 2, 12, 0.95) 100%
           )`,
         }}
       />
 
-      {/* ── 2. CSS Caustics — depth >= 18% ── */}
+      {/* 2. Cyan caustic highlights -- bright, vivid, P3R-style */}
       <div
         className="absolute inset-0 overflow-hidden transition-opacity duration-1000"
-        style={{ opacity: caustics * 0.9 }}
+        style={{ opacity: caustics * 1.0 }}
       >
-        <CausticLayer />
+        <P3RCausticLayer />
       </div>
 
-      {/* ── 3. God rays — depth >= 28% ── */}
+      {/* 3. Moonlight rays -- silvery-white from upper-right, very P3R */}
       <div
         className="absolute inset-0 transition-opacity duration-1000"
-        style={{ opacity: rays * 0.12 }}
+        style={{ opacity: moonRays * 0.18 }}
       >
         <div
-          className="absolute -top-20 -left-20 h-[130%] w-[130%]"
+          className="absolute -top-20 -right-20 h-[140%] w-[140%]"
           style={{
             background: `
-              linear-gradient(158deg, transparent 41%, rgba(80,160,210,0.04) 42%, transparent 43.5%),
-              linear-gradient(163deg, transparent 54%, rgba(60,140,190,0.03) 55%, transparent 56.5%),
-              linear-gradient(152deg, transparent 29%, rgba(80,160,210,0.035) 30%, transparent 31.5%),
-              linear-gradient(170deg, transparent 62%, rgba(40,120,170,0.025) 63%, transparent 64%)
+              linear-gradient(215deg, transparent 35%, rgba(140,200,255,0.06) 36%, transparent 38%),
+              linear-gradient(220deg, transparent 42%, rgba(100,180,240,0.04) 43%, transparent 44.5%),
+              linear-gradient(210deg, transparent 28%, rgba(160,220,255,0.05) 29%, transparent 30.5%),
+              linear-gradient(225deg, transparent 50%, rgba(80,160,220,0.03) 51%, transparent 52.5%),
+              linear-gradient(218deg, transparent 55%, rgba(120,200,255,0.035) 56%, transparent 57%)
             `,
+          }}
+        />
+        {/* Moonlight glow source */}
+        <div
+          className="absolute -top-16 -right-16 h-64 w-64 rounded-full"
+          style={{
+            background: `radial-gradient(circle, rgba(140,200,255,0.08) 0%, rgba(80,140,200,0.03) 40%, transparent 70%)`,
+            animation: "moon-pulse 8s ease-in-out infinite",
           }}
         />
       </div>
 
-      {/* ── 4. Vignette — depth >= 40% ── */}
+      {/* 4. Dark Hour vignette -- deep blue edge glow */}
       <div
         className="absolute inset-0 transition-opacity duration-1000"
         style={{
           opacity: vignette,
-          background: `radial-gradient(ellipse 62% 52% at 50% 50%, transparent 10%, rgba(2,10,22,0.55) 58%, rgba(0,3,10,0.92) 100%)`,
+          background: `radial-gradient(ellipse 58% 48% at 50% 50%, transparent 10%, rgba(4,8,28,0.5) 50%, rgba(2,4,16,0.85) 80%, rgba(0,2,10,0.95) 100%)`,
         }}
       />
-
-      {/* ── 5. Deep abyss overlay — depth >= 55% ── */}
+      {/* Blue edge glow -- P3R signature */}
       <div
         className="absolute inset-0 transition-opacity duration-1000"
         style={{
-          opacity: deepAbyss * 0.45,
-          background: `linear-gradient(to bottom, transparent 0%, rgba(0,4,12,0.7) 60%, rgba(0,2,8,0.9) 100%)`,
+          opacity: vignette * 0.4,
+          boxShadow: `inset 0 0 120px 40px rgba(20,60,140,0.15), inset 0 0 240px 80px rgba(10,30,80,0.1)`,
         }}
       />
 
-      {/* ── 6. Bubbles — always rising, density/speed scale with depth ── */}
-      <div className="absolute inset-0 overflow-hidden" style={{ opacity: bubbleAlpha }}>
-        {bubbles.map((b) => (
+      {/* 5. Deep abyss */}
+      <div
+        className="absolute inset-0 transition-opacity duration-1000"
+        style={{
+          opacity: deepAbyss * 0.5,
+          background: `linear-gradient(to bottom, transparent 0%, rgba(0,4,16,0.6) 50%, rgba(0,2,10,0.9) 100%)`,
+        }}
+      />
+
+      {/* 6. Scan-lines overlay -- subtle Atlus cinematic texture */}
+      <div
+        className="absolute inset-0 transition-opacity duration-1000"
+        style={{
+          opacity: scanLines * 0.06,
+          backgroundImage: `repeating-linear-gradient(
+            0deg,
+            transparent,
+            transparent 2px,
+            rgba(100,180,255,0.03) 2px,
+            rgba(100,180,255,0.03) 4px
+          )`,
+        }}
+      />
+
+      {/* 7. Luminous particles -- floating supernatural motes */}
+      <div className="absolute inset-0 overflow-hidden" style={{ opacity: particleAlpha }}>
+        {particles.map((p) => (
           <div
-            key={b.id}
+            key={p.id}
             className="absolute rounded-full"
             style={{
-              left:   `${b.left}%`,
+              left: `${p.left}%`,
               bottom: "-10px",
-              width:  b.size,
-              height: b.size,
-              opacity: b.opacity,
-              background: `radial-gradient(circle at 30% 30%, rgba(100,180,220,0.18), rgba(20,90,140,0.05))`,
-              border: "0.5px solid rgba(100,180,220,0.14)",
-              // Speed scales with depth: faster deeper
-              animation: `bubble-rise ${b.duration * (1 - depth * 0.45)}s ${b.delay}s linear infinite`,
+              width: p.size,
+              height: p.size,
+              opacity: p.opacity,
+              background: `radial-gradient(circle at 30% 30%, hsla(${p.hue}, ${p.saturation}%, 70%, 0.3), hsla(${p.hue}, ${p.saturation}%, 50%, 0.08))`,
+              boxShadow: `0 0 ${p.size * 2}px hsla(${p.hue}, ${p.saturation}%, 60%, 0.15)`,
+              animation: `particle-rise ${p.duration * (1 - depth * 0.4)}s ${p.delay}s linear infinite`,
             }}
           />
         ))}
@@ -130,45 +169,45 @@ export function WaterOverlay() {
   );
 }
 
-/** Three-layer CSS caustic pattern — organic blobs, no stripes */
-function CausticLayer() {
+/** P3R-inspired caustics: bright cyan/turquoise blobs with higher contrast */
+function P3RCausticLayer() {
   return (
     <div className="relative h-full w-full">
-      {/* Layer 1 — large bright, fast */}
+      {/* Layer 1 -- bright cyan, fast drift */}
       <div
         className="absolute inset-0 animate-caustic-1"
         style={{
           backgroundImage: `
-            radial-gradient(ellipse 160px 110px at 16% 24%, rgba(26,111,168,0.11) 0%, transparent 70%),
-            radial-gradient(ellipse 130px 170px at 64% 16%, rgba(100,180,220,0.09) 0%, transparent 70%),
-            radial-gradient(ellipse 110px 140px at 40% 66%, rgba(26,111,168,0.10) 0%, transparent 70%),
-            radial-gradient(ellipse 170px 90px at 84% 52%, rgba(100,180,220,0.08) 0%, transparent 70%),
-            radial-gradient(ellipse 100px 150px at 10% 80%, rgba(26,111,168,0.07) 0%, transparent 70%),
-            radial-gradient(ellipse 145px 120px at 54% 40%, rgba(60,160,210,0.09) 0%, transparent 70%)
+            radial-gradient(ellipse 180px 120px at 14% 20%, rgba(20,180,220,0.14) 0%, transparent 70%),
+            radial-gradient(ellipse 140px 180px at 68% 14%, rgba(40,200,240,0.11) 0%, transparent 70%),
+            radial-gradient(ellipse 120px 150px at 38% 62%, rgba(20,160,200,0.13) 0%, transparent 70%),
+            radial-gradient(ellipse 190px 100px at 82% 48%, rgba(60,200,240,0.10) 0%, transparent 70%),
+            radial-gradient(ellipse 110px 160px at 8% 76%, rgba(30,170,220,0.09) 0%, transparent 70%),
+            radial-gradient(ellipse 155px 130px at 52% 36%, rgba(40,190,230,0.12) 0%, transparent 70%)
           `,
         }}
       />
-      {/* Layer 2 — medium, slower */}
+      {/* Layer 2 -- turquoise, slower */}
       <div
         className="absolute inset-0 animate-caustic-2"
         style={{
           backgroundImage: `
-            radial-gradient(ellipse 140px 110px at 30% 20%, rgba(100,180,220,0.09) 0%, transparent 70%),
-            radial-gradient(ellipse 100px 160px at 74% 44%, rgba(26,111,168,0.08) 0%, transparent 70%),
-            radial-gradient(ellipse 175px 95px at 16% 60%, rgba(60,160,210,0.06) 0%, transparent 70%),
-            radial-gradient(ellipse 110px 130px at 60% 76%, rgba(26,111,168,0.09) 0%, transparent 70%),
-            radial-gradient(ellipse 130px 90px at 44% 10%, rgba(100,180,220,0.07) 0%, transparent 70%)
+            radial-gradient(ellipse 150px 120px at 28% 18%, rgba(20,200,200,0.11) 0%, transparent 70%),
+            radial-gradient(ellipse 110px 170px at 72% 40%, rgba(30,160,210,0.10) 0%, transparent 70%),
+            radial-gradient(ellipse 185px 105px at 14% 56%, rgba(40,190,220,0.08) 0%, transparent 70%),
+            radial-gradient(ellipse 120px 140px at 58% 72%, rgba(20,180,200,0.11) 0%, transparent 70%),
+            radial-gradient(ellipse 140px 100px at 42% 8%, rgba(50,200,230,0.09) 0%, transparent 70%)
           `,
         }}
       />
-      {/* Layer 3 — slow, large drifters */}
+      {/* Layer 3 -- slow, large, deep indigo highlights */}
       <div
         className="absolute inset-0 animate-caustic-3"
         style={{
           backgroundImage: `
-            radial-gradient(ellipse 200px 130px at 22% 48%, rgba(26,111,168,0.06) 0%, transparent 70%),
-            radial-gradient(ellipse 120px 200px at 78% 28%, rgba(100,180,220,0.05) 0%, transparent 70%),
-            radial-gradient(ellipse 165px 110px at 52% 78%, rgba(60,160,210,0.06) 0%, transparent 70%)
+            radial-gradient(ellipse 220px 140px at 20% 44%, rgba(30,100,200,0.08) 0%, transparent 70%),
+            radial-gradient(ellipse 130px 210px at 76% 24%, rgba(40,160,240,0.06) 0%, transparent 70%),
+            radial-gradient(ellipse 175px 120px at 50% 74%, rgba(20,140,220,0.07) 0%, transparent 70%)
           `,
         }}
       />

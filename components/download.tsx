@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { GlassShard } from "./glass-shard";
+import Link from "next/link";
 
 export function Download() {
   return (
@@ -25,24 +26,26 @@ export function Download() {
 
         <div className="relative z-10 flex flex-col items-center gap-10 text-center">
           <motion.p
-            className="max-w-sm text-base leading-relaxed text-text-secondary sm:text-lg"
+            className="max-w-md text-base leading-relaxed text-text-secondary sm:text-lg"
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.55, delay: 0.1 }}
           >
-            Essa é uma versão antiga do jogo. Muitas coisas mudaram, então não espere que essa seja a qualidade final. Quando o primeiro capítulo estiver pronto,
-            a versão oficial vai substituir essa.
+            Quer experimentar Glass Sentence? Escolha sua plataforma e baixe agora.
           </motion.p>
 
-          <GlassShard shape="shard1" delay={0.15} rotate={-1}>
-            <div className="flex flex-col items-center gap-8 px-12 py-13 sm:px-16 sm:py-14">
-              
-              {/* Phone icon */}
-              <GlassShard shape="shard7" showCracks={false} rotate={5}>
-                <div className="p-5">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.55, delay: 0.2 }}
+          >
+            <Link href="/download">
+              <GlassShard shape="shard5" delay={0.2} showCracks={false} rotate={0.5}>
+                <span className="flex items-center gap-3 px-14 py-5">
                   <svg
-                    className="h-8 w-8 text-text-secondary"
+                    className="h-5 w-5 text-text-secondary"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -51,55 +54,16 @@ export function Download() {
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
-                      d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3"
-                    />
-                  </svg>
-                </div>
-              </GlassShard>
-
-              <div className="flex flex-col items-center gap-2">
-                <span className="font-display text-lg font-semibold text-text-primary">
-                  Glass Sentence
-                </span>
-                <span className="text-sm text-text-muted">
-                  versão antiga · Android (APK)
-                </span>
-              </div>
-
-              <GlassShard
-                shape="shard5"
-                showCracks={false}
-                rotate={0.5}
-                className="w-full max-w-xs"
-              >
-                <a
-                  href="https://pub-c962a5546529475aa7c0c9951a991bf0.r2.dev/com.penal.prototipo-1.0-1771978381-release.apk"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex w-full items-center justify-center gap-3 px-10 py-5 text-base font-medium tracking-wide text-text-primary transition-colors duration-300"
-                >
-                  <svg
-                    className="h-4 w-4 text-text-secondary"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
                       d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"
                     />
                   </svg>
-                  Baixar APK
-                </a>
+                  <span className="text-base font-medium tracking-wide text-text-primary">
+                    Baixar o jogo
+                  </span>
+                </span>
               </GlassShard>
-
-              <p className="text-sm text-text-muted">
-                Requer Android 8.0+
-              </p>
-            </div>
-          </GlassShard>
+            </Link>
+          </motion.div>
         </div>
       </div>
     </section>

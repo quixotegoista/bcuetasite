@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg:             #04080f;
-  --color-bg-elevated:    #070d18;
-  --color-bg-glass:       rgba(10, 40, 80, 0.06);
-  --color-bg-glass-hover: rgba(10, 40, 80, 0.14);
-  --color-border-glass:       rgba(100, 160, 200, 0.08);
-  --color-border-glass-hover: rgba(100, 160, 200, 0.20);
-  --color-text-primary:   #ccdde8;
-  --color-text-secondary: #4d7a9a;
-  --color-text-muted:     #243444;
-  --color-accent:         #3a8cbf;
-  --color-accent-bright:  #1a6fa8;
+  --color-bg:             #030810;
+  --color-bg-elevated:    #060c1a;
+  --color-bg-glass:       rgba(10, 30, 80, 0.07);
+  --color-bg-glass-hover: rgba(10, 40, 100, 0.16);
+  --color-border-glass:       rgba(60, 140, 220, 0.08);
+  --color-border-glass-hover: rgba(60, 160, 240, 0.22);
+  --color-text-primary:   #c8dcea;
+  --color-text-secondary: #3d7aaa;
+  --color-text-muted:     #1e3448;
+  --color-accent:         #2890cc;
+  --color-accent-bright:  #1478b0;
 
   --font-sans:    "Inter", system-ui, sans-serif;
   --font-display: var(--font-crimson), "Georgia", serif;
@@ -54,6 +54,20 @@
   50%  { transform: translateY(-50vh) translateX(-5px) scale(1); }
   90%  { opacity: 0.6; }
   100% { transform: translateY(-108vh) translateX(8px) scale(1.1); opacity: 0; }
+}
+
+@keyframes particle-rise {
+  0%   { transform: translateY(0) translateX(0) scale(0.3); opacity: 0; }
+  6%   { opacity: 0.9; transform: translateY(-6vh) translateX(4px) scale(0.7); }
+  25%  { transform: translateY(-25vh) translateX(-8px) scale(1); }
+  50%  { transform: translateY(-50vh) translateX(6px) scale(1.1); opacity: 0.7; }
+  75%  { transform: translateY(-75vh) translateX(-4px) scale(0.9); opacity: 0.4; }
+  100% { transform: translateY(-110vh) translateX(10px) scale(0.6); opacity: 0; }
+}
+
+@keyframes moon-pulse {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50%      { opacity: 1; transform: scale(1.08); }
 }
 
 @layer base {

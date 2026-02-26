@@ -28,8 +28,8 @@ export function WaterOverlayLight() {
       delay: Math.random() * 16,
       duration: 8 + Math.random() * 12,
       opacity: 0.10 + Math.random() * 0.18,
-      hue: 195 + Math.random() * 40,
-      saturation: 60 + Math.random() * 35,
+      hue: 200 + Math.random() * 30,
+      saturation: 70 + Math.random() * 25,
     }))
   );
 
@@ -70,13 +70,13 @@ export function WaterOverlayLight() {
   const t = depth;
   const ramp = (base: number, range: number) => base + t * range;
 
-  const causticsOp   = ramp(0.22, 0.40);
-  const confettiOp   = ramp(0.50, 0.30);
-  const bubbleOp     = ramp(0.45, 0.40);
-  const particleOp   = ramp(0.35, 0.35);
-  const rippleOp     = ramp(0.18, 0.22);
-  const scanLineOp   = ramp(0.025, 0.04);
-  const vignetteOp   = ramp(0.06, 0.16);
+  const causticsOp   = ramp(0.55, 0.35);
+  const confettiOp   = ramp(0.72, 0.25);
+  const bubbleOp     = ramp(0.65, 0.30);
+  const particleOp   = ramp(0.55, 0.30);
+  const rippleOp     = ramp(0.40, 0.30);
+  const scanLineOp   = ramp(0.04, 0.05);
+  const vignetteOp   = ramp(0.12, 0.20);
 
   const confettiClips = [
     "polygon(50% 0%, 0% 100%, 100% 100%)",
@@ -85,18 +85,18 @@ export function WaterOverlayLight() {
     "polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)",
   ];
 
-  // Azuis para o fundo claro
+  // Azuis mais escuros para o fundo claro
   const confettiColors = [
-    "rgba(26,120,136,0.35)",
-    "rgba(56,200,232,0.28)",
-    "rgba(26,80,160,0.30)",
+    "rgba(14,80,110,0.45)",
+    "rgba(20,120,150,0.40)",
+    "rgba(16,60,130,0.42)",
   ];
 
   return (
     <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
 
       {/* Fundo off-white base */}
-      <div className="absolute inset-0" style={{ background: "#eef4f7" }} />
+      <div className="absolute inset-0" style={{ background: "#d8e8f2" }} />
 
       {/* Gradiente suave de profundidade */}
       <div
@@ -104,10 +104,10 @@ export function WaterOverlayLight() {
         style={{
           background: `linear-gradient(
             170deg,
-            rgba(220,238,248,1) 0%,
-            rgba(210,232,244,1) 35%,
-            rgba(200,226,242,1) 70%,
-            rgba(190,220,240,1) 100%
+            rgba(200,224,240,1) 0%,
+            rgba(188,216,236,1) 35%,
+            rgba(176,208,232,1) 70%,
+            rgba(164,200,228,1) 100%
           )`,
         }}
       />
@@ -205,8 +205,8 @@ export function WaterOverlayLight() {
               height: b.size,
               opacity: b.opacity,
               background:
-                "radial-gradient(circle at 30% 30%, rgba(56,200,232,0.50), rgba(26,120,136,0.20))",
-              border: "0.5px solid rgba(26,120,136,0.35)",
+                "radial-gradient(circle at 30% 30%, rgba(20,100,140,0.65), rgba(14,70,100,0.35))",
+              border: "0.5px solid rgba(14,80,120,0.50)",
               animation: `bubble-rise ${b.duration}s ${b.delay}s linear infinite`,
             }}
           />

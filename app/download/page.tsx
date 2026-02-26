@@ -70,13 +70,19 @@ function PcWithWindows() {
 /* ── P3R-style horizontal rule ── */
 function P3RDivider() {
   return (
-    <div className="flex w-full max-w-sm items-center gap-3 opacity-30">
-      <div className="h-px flex-1 bg-gradient-to-r from-transparent via-accent to-transparent" />
+    <div className="flex w-full max-w-sm items-center gap-3 opacity-35">
       <div
-        className="h-2 w-2"
-        style={{ clipPath: "polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)", background: "rgba(40,180,240,0.5)" }}
+        className="h-px flex-1"
+        style={{ background: "linear-gradient(to right, transparent, rgba(26,120,136,0.35) 40%, rgba(56,200,232,0.40) 60%, transparent)" }}
       />
-      <div className="h-px flex-1 bg-gradient-to-r from-transparent via-accent to-transparent" />
+      <div
+        className="h-2.5 w-2.5"
+        style={{ clipPath: "polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)", background: "rgba(56,200,232,0.50)" }}
+      />
+      <div
+        className="h-px flex-1"
+        style={{ background: "linear-gradient(to left, transparent, rgba(26,120,136,0.35) 40%, rgba(56,200,232,0.40) 60%, transparent)" }}
+      />
     </div>
   );
 }
@@ -95,53 +101,53 @@ export default function DownloadPage() {
           style={{
             background: `linear-gradient(
               170deg,
-              rgba(4, 12, 48, 0.20) 0%,
-              rgba(2, 8, 36, 0.35) 35%,
-              rgba(1, 4, 22, 0.50) 70%,
-              rgba(0, 2, 14, 0.60) 100%
+              rgba(6, 16, 48, 0.22) 0%,
+              rgba(3, 10, 40, 0.38) 35%,
+              rgba(1, 6, 28, 0.52) 70%,
+              rgba(0, 2, 16, 0.62) 100%
             )`,
           }}
         />
-        {/* Top cyan glow (P3R signature) */}
+        {/* Teal midtone glow (P3R) */}
         <div
           className="absolute inset-0"
           style={{
-            background: "linear-gradient(to bottom, rgba(60,180,240,0.05) 0%, transparent 40%)",
+            background: "linear-gradient(to bottom, rgba(26,120,136,0.06) 0%, rgba(56,200,232,0.04) 30%, transparent 55%)",
           }}
         />
-        {/* Bottom dark gradient */}
+        {/* Bottom indigo gradient */}
         <div
           className="absolute inset-0"
           style={{
-            background: "linear-gradient(to bottom, transparent 60%, rgba(0,4,20,0.20) 100%)",
+            background: "linear-gradient(to bottom, transparent 55%, rgba(26,40,96,0.10) 80%, rgba(6,16,40,0.22) 100%)",
           }}
         />
-        {/* Soft vignette */}
+        {/* Soft vignette with P3R edge color */}
         <div
           className="absolute inset-0"
           style={{
-            background: "radial-gradient(ellipse 60% 50% at 50% 50%, transparent 10%, rgba(2,6,20,0.30) 60%, rgba(0,2,10,0.55) 100%)",
+            background: "radial-gradient(ellipse 60% 50% at 50% 50%, transparent 10%, rgba(6,16,40,0.32) 58%, rgba(2,4,16,0.58) 100%)",
           }}
         />
         {/* Scan lines */}
         <div
-          className="absolute inset-0 opacity-[0.03]"
+          className="absolute inset-0 opacity-[0.035]"
           style={{
             backgroundImage: `repeating-linear-gradient(
               0deg, transparent, transparent 2px,
-              rgba(100,190,255,0.04) 2px, rgba(100,190,255,0.04) 4px
+              rgba(56,200,232,0.04) 2px, rgba(56,200,232,0.04) 4px
             )`,
           }}
         />
-        {/* Caustic shimmer */}
-        <div className="absolute inset-0 opacity-[0.18] overflow-hidden">
+        {/* Caustic shimmer — teal/cyan */}
+        <div className="absolute inset-0 opacity-[0.22] overflow-hidden">
           <div
             className="absolute inset-0 animate-caustic-1"
             style={{
               backgroundImage: `
-                radial-gradient(ellipse 200px 130px at 15% 25%, rgba(20,190,230,0.12) 0%, transparent 70%),
-                radial-gradient(ellipse 160px 180px at 70% 15%, rgba(40,210,250,0.10) 0%, transparent 70%),
-                radial-gradient(ellipse 180px 150px at 45% 65%, rgba(20,170,210,0.11) 0%, transparent 70%)
+                radial-gradient(ellipse 200px 130px at 15% 25%, rgba(56,200,232,0.14) 0%, transparent 70%),
+                radial-gradient(ellipse 160px 180px at 70% 15%, rgba(38,210,255,0.12) 0%, transparent 70%),
+                radial-gradient(ellipse 180px 150px at 45% 65%, rgba(26,120,136,0.13) 0%, transparent 70%)
               `,
             }}
           />
@@ -149,8 +155,8 @@ export default function DownloadPage() {
             className="absolute inset-0 animate-caustic-2"
             style={{
               backgroundImage: `
-                radial-gradient(ellipse 170px 140px at 30% 20%, rgba(20,210,210,0.10) 0%, transparent 70%),
-                radial-gradient(ellipse 140px 190px at 75% 45%, rgba(30,170,220,0.09) 0%, transparent 70%)
+                radial-gradient(ellipse 170px 140px at 30% 20%, rgba(26,120,136,0.12) 0%, transparent 70%),
+                radial-gradient(ellipse 140px 190px at 75% 45%, rgba(26,140,160,0.10) 0%, transparent 70%)
               `,
             }}
           />

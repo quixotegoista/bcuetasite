@@ -5,23 +5,22 @@ import { useEffect, useState } from "react";
 /**
  * Persona 3 Reload–faithful underwater ambient system.
  *
- * Key P3R layers:
- *  1. Blue color grading (deep indigo base)
- *  2. Sinusoidal distortion (wave shimmer via CSS transforms)
- *  3. Multi-layer caustics (intersecting cyan blobs with stepped flicker)
- *  4. Gradient overlays: light-cyan top → dark-blue bottom
- *  5. Floating confetti polygons (additive blend screen)
- *  6. Water bubbles + luminous particles
- *  7. Scan-line + vignette
+ * P3R key visual language:
+ *  1. Deep blue → teal → cyan color gradient (never grey)
+ *  2. Vivid animated caustic blobs (intersecting, high saturation)
+ *  3. Sinusoidal wave shimmer (horizontal & vertical)
+ *  4. Floating geometric confetti (triangles, diamonds, pentagons) with additive blend
+ *  5. Concentric ripple rings expanding outward
+ *  6. Bubbles rising + luminous particles
+ *  7. Scan-line overlay + deep vignette
+ *  8. Color grading: teal midtones, indigo shadows, cyan highlights
  *
- * All layers visible at a consistent baseline from the start,
- * intensifying gradually with scroll — no sudden pop-ins.
- * No moon/glow source per user request.
+ * All layers always visible with a baseline opacity from the start,
+ * intensifying smoothly with scroll depth. No pop-ins.
  */
 export function WaterOverlay() {
   const [depth, setDepth] = useState(0);
 
-  // Water bubbles
   const [bubbles] = useState(() =>
     Array.from({ length: 35 }, (_, i) => ({
       id: i,
@@ -33,7 +32,6 @@ export function WaterOverlay() {
     }))
   );
 
-  // P3R supernatural luminous particles
   const [particles] = useState(() =>
     Array.from({ length: 30 }, (_, i) => ({
       id: i,
@@ -42,23 +40,35 @@ export function WaterOverlay() {
       delay: Math.random() * 16,
       duration: 8 + Math.random() * 12,
       opacity: 0.05 + Math.random() * 0.14,
-      hue: 180 + Math.random() * 40,
-      saturation: 60 + Math.random() * 40,
+      hue: 175 + Math.random() * 50,
+      saturation: 55 + Math.random() * 45,
     }))
   );
 
-  // P3R confetti polygons (additive blend floating shapes)
   const [confetti] = useState(() =>
-    Array.from({ length: 18 }, (_, i) => ({
+    Array.from({ length: 24 }, (_, i) => ({
       id: i,
       left: Math.random() * 100,
       top: Math.random() * 100,
-      size: 6 + Math.random() * 18,
+      size: 5 + Math.random() * 20,
       rotation: Math.random() * 360,
-      duration: 12 + Math.random() * 20,
-      delay: Math.random() * 10,
-      opacity: 0.03 + Math.random() * 0.06,
-      shape: Math.floor(Math.random() * 3),
+      duration: 10 + Math.random() * 22,
+      delay: Math.random() * 12,
+      opacity: 0.025 + Math.random() * 0.07,
+      shape: Math.floor(Math.random() * 4),
+      // P3R uses teal, cyan, indigo tints on confetti
+      color: Math.floor(Math.random() * 3),
+    }))
+  );
+
+  const [ripples] = useState(() =>
+    Array.from({ length: 5 }, (_, i) => ({
+      id: i,
+      left: 15 + Math.random() * 70,
+      top: 15 + Math.random() * 70,
+      delay: i * 3.5,
+      duration: 8 + Math.random() * 6,
+      maxSize: 200 + Math.random() * 300,
     }))
   );
 
@@ -71,144 +81,182 @@ export function WaterOverlay() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // --- Derived values ---
-  // P3R style: everything has a visible baseline from the start,
-  // then smoothly intensifies. No sudden thresholds.
-  const t = depth; // 0→1
-
-  // Smooth ramp helper: starts at `base`, reaches `base + range` at depth=1
+  const t = depth;
   const ramp = (base: number, range: number) => base + t * range;
 
-  const baseTintOpacity   = ramp(0.10, 0.30);   // always a slight blue tint
-  const causticsOpacity   = ramp(0.25, 0.85);    // caustics visible from start
-  const distortionOpacity = ramp(0.04, 0.10);    // subtle wave always present
-  const gradientOpacity   = ramp(0.12, 0.35);    // P3R top-cyan/bottom-dark always on
-  const vignetteOpacity   = ramp(0.08, 0.70);    // light vignette from start
-  const edgeGlowOpacity   = ramp(0.06, 0.40);    // edge glow always subtle
-  const abyssOpacity      = ramp(0.0, 0.50);     // only deepens at bottom
-  const scanLineOpacity   = ramp(0.03, 0.06);    // scan lines always faintly present
-  const confettiOpacity   = ramp(0.15, 0.45);    // confetti always floating
-  const bubbleOpacity     = ramp(0.25, 0.65);    // bubbles always rising
-  const particleOpacity   = ramp(0.18, 0.60);    // particles always glowing
+  const baseTint       = ramp(0.12, 0.30);
+  const causticsOp     = ramp(0.28, 0.82);
+  const distortionOp   = ramp(0.05, 0.12);
+  const gradientOp     = ramp(0.14, 0.38);
+  const vignetteOp     = ramp(0.10, 0.72);
+  const edgeGlowOp     = ramp(0.08, 0.42);
+  const abyssOp        = ramp(0.0, 0.55);
+  const scanLineOp     = ramp(0.03, 0.06);
+  const confettiOp     = ramp(0.18, 0.50);
+  const bubbleOp       = ramp(0.28, 0.65);
+  const particleOp     = ramp(0.20, 0.62);
+  const rippleOp       = ramp(0.06, 0.25);
+  const colorGradingOp = ramp(0.08, 0.22);
 
   const confettiClips = [
-    "polygon(50% 0%, 0% 100%, 100% 100%)",
-    "polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)",
-    "polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)",
+    "polygon(50% 0%, 0% 100%, 100% 100%)",                             // triangle
+    "polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)",                     // diamond
+    "polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)",           // pentagon
+    "polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)",   // hexagon
+  ];
+
+  const confettiColors = [
+    "rgba(26,120,136,0.45)",   // teal
+    "rgba(56,200,232,0.35)",   // cyan
+    "rgba(26,40,96,0.55)",     // indigo
   ];
 
   return (
     <div className="pointer-events-none fixed inset-0 z-50" aria-hidden="true">
 
-      {/* 1. Base blue color grading */}
+      {/* 1. Base P3R color grading — deep blue-indigo */}
       <div
         className="absolute inset-0"
         style={{
-          opacity: baseTintOpacity,
+          opacity: baseTint,
           background: `linear-gradient(
             170deg,
-            rgba(4, 12, 48, 0.50) 0%,
-            rgba(2, 8, 36, 0.78) 35%,
-            rgba(1, 4, 22, 0.93) 70%,
-            rgba(0, 2, 14, 0.98) 100%
+            rgba(6, 16, 48, 0.50) 0%,
+            rgba(3, 10, 40, 0.75) 30%,
+            rgba(1, 6, 28, 0.90) 65%,
+            rgba(0, 2, 16, 0.97) 100%
           )`,
         }}
       />
 
-      {/* 2. Sinusoidal wave distortion */}
-      <div
-        className="absolute inset-0"
-        style={{ opacity: distortionOpacity }}
-      >
+      {/* 2. P3R teal/indigo color grading overlay */}
+      <div className="absolute inset-0" style={{ opacity: colorGradingOp }}>
+        {/* Teal midtones */}
         <div
           className="absolute inset-0"
           style={{
-            animation: "p3r-wave-distortion 6s ease-in-out infinite",
+            background: "linear-gradient(180deg, rgba(26,120,136,0.12) 0%, rgba(26,120,136,0.06) 40%, transparent 70%)",
+          }}
+        />
+        {/* Indigo shadows */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background: "linear-gradient(180deg, transparent 40%, rgba(26,40,96,0.10) 70%, rgba(6,16,40,0.18) 100%)",
+          }}
+        />
+        {/* Subtle crimson accent at edges (P3R Dark Hour hint) */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background: "radial-gradient(ellipse 80% 80% at 50% 50%, transparent 50%, rgba(136,40,56,0.04) 80%, rgba(136,40,56,0.08) 100%)",
+          }}
+        />
+      </div>
+
+      {/* 3. Sinusoidal wave distortion */}
+      <div className="absolute inset-0" style={{ opacity: distortionOp }}>
+        <div
+          className="absolute inset-0"
+          style={{
+            animation: "p3r-wave-distortion 5s ease-in-out infinite",
             background: `repeating-linear-gradient(
-              0deg, transparent, transparent 40px,
-              rgba(40,160,220,0.018) 40px, rgba(40,160,220,0.018) 42px
+              0deg, transparent, transparent 35px,
+              rgba(56,200,232,0.022) 35px, rgba(56,200,232,0.022) 37px
             )`,
           }}
         />
         <div
           className="absolute inset-0"
           style={{
-            animation: "p3r-wave-distortion-2 8s ease-in-out infinite",
+            animation: "p3r-wave-distortion-2 7s ease-in-out infinite",
             background: `repeating-linear-gradient(
-              90deg, transparent, transparent 60px,
-              rgba(20,140,200,0.014) 60px, rgba(20,140,200,0.014) 62px
+              90deg, transparent, transparent 50px,
+              rgba(26,120,136,0.018) 50px, rgba(26,120,136,0.018) 52px
             )`,
           }}
         />
       </div>
 
-      {/* 3. P3R Caustic layers */}
-      <div
-        className="absolute inset-0 overflow-hidden"
-        style={{ opacity: causticsOpacity }}
-      >
+      {/* 4. P3R Caustic layers — vivid cyan/teal */}
+      <div className="absolute inset-0 overflow-hidden" style={{ opacity: causticsOp }}>
         <P3RCausticLayer />
       </div>
 
-      {/* 4. Gradient overlays — P3R: light-cyan top, dark-blue bottom */}
-      <div
-        className="absolute inset-0"
-        style={{ opacity: gradientOpacity }}
-      >
+      {/* 5. Gradient overlays — cyan top, deep bottom */}
+      <div className="absolute inset-0" style={{ opacity: gradientOp }}>
         <div
           className="absolute inset-0"
           style={{
-            background: "linear-gradient(to bottom, rgba(60,180,240,0.08) 0%, rgba(40,160,220,0.04) 25%, transparent 50%)",
+            background: "linear-gradient(to bottom, rgba(56,200,232,0.10) 0%, rgba(26,120,136,0.05) 20%, transparent 45%)",
           }}
         />
         <div
           className="absolute inset-0"
           style={{
-            background: "linear-gradient(to bottom, transparent 50%, rgba(2,10,40,0.15) 75%, rgba(0,4,20,0.30) 100%)",
+            background: "linear-gradient(to bottom, transparent 50%, rgba(6,16,40,0.18) 75%, rgba(2,4,20,0.35) 100%)",
           }}
         />
       </div>
 
-      {/* 5. Vignette — deep blue edge */}
+      {/* 6. Concentric ripple rings — P3R signature */}
+      <div className="absolute inset-0 overflow-hidden" style={{ opacity: rippleOp }}>
+        {ripples.map((r) => (
+          <div
+            key={`ripple-${r.id}`}
+            className="absolute rounded-full"
+            style={{
+              left: `${r.left}%`,
+              top: `${r.top}%`,
+              width: 0,
+              height: 0,
+              border: "1px solid rgba(56,200,232,0.12)",
+              animation: `p3r-ripple ${r.duration}s ${r.delay}s ease-out infinite`,
+              transform: "translate(-50%, -50%)",
+            }}
+          />
+        ))}
+      </div>
+
+      {/* 7. Vignette */}
       <div
         className="absolute inset-0"
         style={{
-          opacity: vignetteOpacity,
-          background: "radial-gradient(ellipse 56% 46% at 50% 50%, transparent 8%, rgba(4,10,32,0.50) 48%, rgba(2,5,18,0.85) 78%, rgba(0,2,10,0.96) 100%)",
+          opacity: vignetteOp,
+          background: "radial-gradient(ellipse 55% 44% at 50% 50%, transparent 6%, rgba(6,16,40,0.52) 46%, rgba(2,6,22,0.86) 76%, rgba(0,2,12,0.97) 100%)",
         }}
       />
-      {/* Blue edge glow */}
       <div
         className="absolute inset-0"
         style={{
-          opacity: edgeGlowOpacity,
-          boxShadow: "inset 0 0 140px 50px rgba(20,70,150,0.18), inset 0 0 260px 90px rgba(10,35,90,0.12)",
+          opacity: edgeGlowOp,
+          boxShadow: "inset 0 0 150px 55px rgba(20,60,140,0.20), inset 0 0 280px 100px rgba(10,30,80,0.14)",
         }}
       />
 
-      {/* 6. Deep abyss (only at bottom of page) */}
+      {/* 8. Deep abyss */}
       <div
         className="absolute inset-0"
         style={{
-          opacity: abyssOpacity,
-          background: "linear-gradient(to bottom, transparent 0%, rgba(0,4,18,0.60) 50%, rgba(0,2,12,0.90) 100%)",
+          opacity: abyssOp,
+          background: "linear-gradient(to bottom, transparent 0%, rgba(0,4,18,0.65) 50%, rgba(0,2,12,0.92) 100%)",
         }}
       />
 
-      {/* 7. Scan-lines */}
+      {/* 9. Scan-lines */}
       <div
         className="absolute inset-0"
         style={{
-          opacity: scanLineOpacity,
+          opacity: scanLineOp,
           backgroundImage: `repeating-linear-gradient(
             0deg, transparent, transparent 2px,
-            rgba(100,190,255,0.04) 2px, rgba(100,190,255,0.04) 4px
+            rgba(56,200,232,0.04) 2px, rgba(56,200,232,0.04) 4px
           )`,
         }}
       />
 
-      {/* 8. Confetti polygons */}
-      <div className="absolute inset-0 overflow-hidden" style={{ opacity: confettiOpacity }}>
+      {/* 10. Confetti polygons — P3R geometric shapes */}
+      <div className="absolute inset-0 overflow-hidden" style={{ opacity: confettiOp }}>
         {confetti.map((c) => (
           <div
             key={`confetti-${c.id}`}
@@ -220,7 +268,7 @@ export function WaterOverlay() {
               height: c.size,
               opacity: c.opacity,
               clipPath: confettiClips[c.shape],
-              background: "rgba(100,200,255,0.35)",
+              background: confettiColors[c.color],
               mixBlendMode: "screen",
               animation: `confetti-float ${c.duration}s ${c.delay}s ease-in-out infinite`,
               transform: `rotate(${c.rotation}deg)`,
@@ -229,8 +277,8 @@ export function WaterOverlay() {
         ))}
       </div>
 
-      {/* 9. Water bubbles */}
-      <div className="absolute inset-0 overflow-hidden" style={{ opacity: bubbleOpacity }}>
+      {/* 11. Water bubbles */}
+      <div className="absolute inset-0 overflow-hidden" style={{ opacity: bubbleOp }}>
         {bubbles.map((b) => (
           <div
             key={`bubble-${b.id}`}
@@ -241,16 +289,16 @@ export function WaterOverlay() {
               width: b.size,
               height: b.size,
               opacity: b.opacity,
-              background: "radial-gradient(circle at 30% 30%, rgba(100,210,250,0.26), rgba(20,110,170,0.08))",
-              border: "0.5px solid rgba(100,210,250,0.20)",
+              background: "radial-gradient(circle at 30% 30%, rgba(56,200,232,0.28), rgba(26,120,136,0.10))",
+              border: "0.5px solid rgba(56,200,232,0.22)",
               animation: `bubble-rise ${b.duration * (1 - depth * 0.45)}s ${b.delay}s linear infinite`,
             }}
           />
         ))}
       </div>
 
-      {/* 10. Luminous particles */}
-      <div className="absolute inset-0 overflow-hidden" style={{ opacity: particleOpacity }}>
+      {/* 12. Luminous particles */}
+      <div className="absolute inset-0 overflow-hidden" style={{ opacity: particleOp }}>
         {particles.map((p) => (
           <div
             key={`particle-${p.id}`}
@@ -261,8 +309,8 @@ export function WaterOverlay() {
               width: p.size,
               height: p.size,
               opacity: p.opacity,
-              background: `radial-gradient(circle at 30% 30%, hsla(${p.hue}, ${p.saturation}%, 72%, 0.38), hsla(${p.hue}, ${p.saturation}%, 50%, 0.12))`,
-              boxShadow: `0 0 ${p.size * 3}px hsla(${p.hue}, ${p.saturation}%, 62%, 0.20)`,
+              background: `radial-gradient(circle at 30% 30%, hsla(${p.hue}, ${p.saturation}%, 72%, 0.40), hsla(${p.hue}, ${p.saturation}%, 48%, 0.14))`,
+              boxShadow: `0 0 ${p.size * 3}px hsla(${p.hue}, ${p.saturation}%, 60%, 0.22)`,
               animation: `particle-rise ${p.duration * (1 - depth * 0.4)}s ${p.delay}s linear infinite`,
             }}
           />
@@ -273,59 +321,60 @@ export function WaterOverlay() {
   );
 }
 
-/** P3R caustic layer with 4 intersecting drift layers */
+/** P3R caustic layer — 4 intersecting drift layers with teal/cyan/indigo tints */
 function P3RCausticLayer() {
   return (
     <div className="relative h-full w-full">
-      {/* Layer 1 — bright cyan, fast drift */}
+      {/* Layer 1 — bright cyan, fast */}
       <div
         className="absolute inset-0 animate-caustic-1"
         style={{
           backgroundImage: `
-            radial-gradient(ellipse 220px 150px at 12% 18%, rgba(20,190,230,0.19) 0%, transparent 70%),
-            radial-gradient(ellipse 180px 220px at 66% 12%, rgba(40,210,250,0.16) 0%, transparent 70%),
-            radial-gradient(ellipse 160px 190px at 36% 60%, rgba(20,170,210,0.18) 0%, transparent 70%),
-            radial-gradient(ellipse 230px 130px at 80% 46%, rgba(60,210,250,0.15) 0%, transparent 70%),
-            radial-gradient(ellipse 150px 200px at 6% 74%, rgba(30,180,230,0.14) 0%, transparent 70%),
-            radial-gradient(ellipse 195px 165px at 50% 34%, rgba(40,200,240,0.17) 0%, transparent 70%)
+            radial-gradient(ellipse 220px 155px at 12% 18%, rgba(56,200,232,0.20) 0%, transparent 70%),
+            radial-gradient(ellipse 180px 225px at 66% 12%, rgba(38,210,255,0.17) 0%, transparent 70%),
+            radial-gradient(ellipse 165px 195px at 36% 60%, rgba(56,200,232,0.19) 0%, transparent 70%),
+            radial-gradient(ellipse 235px 140px at 80% 46%, rgba(38,220,255,0.16) 0%, transparent 70%),
+            radial-gradient(ellipse 155px 210px at 6% 74%, rgba(56,200,232,0.15) 0%, transparent 70%),
+            radial-gradient(ellipse 200px 170px at 50% 34%, rgba(38,200,240,0.18) 0%, transparent 70%)
           `,
         }}
       />
-      {/* Layer 2 — turquoise, slower */}
+      {/* Layer 2 — teal, slower */}
       <div
         className="absolute inset-0 animate-caustic-2"
         style={{
           backgroundImage: `
-            radial-gradient(ellipse 190px 155px at 26% 16%, rgba(20,210,210,0.16) 0%, transparent 70%),
-            radial-gradient(ellipse 150px 210px at 70% 38%, rgba(30,170,220,0.15) 0%, transparent 70%),
-            radial-gradient(ellipse 225px 140px at 12% 54%, rgba(40,200,230,0.13) 0%, transparent 70%),
-            radial-gradient(ellipse 160px 180px at 56% 70%, rgba(20,190,210,0.16) 0%, transparent 70%),
-            radial-gradient(ellipse 180px 135px at 40% 6%, rgba(50,210,240,0.14) 0%, transparent 70%)
+            radial-gradient(ellipse 195px 160px at 26% 16%, rgba(26,120,136,0.18) 0%, transparent 70%),
+            radial-gradient(ellipse 155px 215px at 70% 38%, rgba(26,140,160,0.16) 0%, transparent 70%),
+            radial-gradient(ellipse 230px 145px at 12% 54%, rgba(26,120,136,0.14) 0%, transparent 70%),
+            radial-gradient(ellipse 165px 185px at 56% 70%, rgba(26,140,160,0.17) 0%, transparent 70%),
+            radial-gradient(ellipse 185px 140px at 40% 6%, rgba(26,120,136,0.15) 0%, transparent 70%)
           `,
         }}
       />
-      {/* Layer 3 — slow, large, deep water highlights */}
+      {/* Layer 3 — indigo, slow + large */}
       <div
         className="absolute inset-0 animate-caustic-3"
         style={{
           backgroundImage: `
-            radial-gradient(ellipse 260px 175px at 18% 42%, rgba(30,110,210,0.12) 0%, transparent 70%),
-            radial-gradient(ellipse 170px 250px at 74% 22%, rgba(40,170,250,0.10) 0%, transparent 70%),
-            radial-gradient(ellipse 215px 155px at 48% 72%, rgba(20,150,230,0.11) 0%, transparent 70%)
+            radial-gradient(ellipse 265px 180px at 18% 42%, rgba(26,40,96,0.14) 0%, transparent 70%),
+            radial-gradient(ellipse 175px 260px at 74% 22%, rgba(26,60,120,0.12) 0%, transparent 70%),
+            radial-gradient(ellipse 220px 160px at 48% 72%, rgba(26,40,96,0.13) 0%, transparent 70%)
           `,
         }}
       />
-      {/* Layer 4 — P3R "bright flicker" intersection pattern */}
+      {/* Layer 4 — P3R bright flicker intersection */}
       <div
         className="absolute inset-0"
         style={{
-          animation: "caustic-flicker 3s steps(4) infinite",
+          animation: "caustic-flicker 2.8s steps(5) infinite",
           backgroundImage: `
-            radial-gradient(ellipse 100px 80px at 22% 30%, rgba(80,220,255,0.10) 0%, transparent 60%),
-            radial-gradient(ellipse 80px 100px at 60% 55%, rgba(80,220,255,0.08) 0%, transparent 60%),
-            radial-gradient(ellipse 90px 70px at 78% 20%, rgba(80,220,255,0.09) 0%, transparent 60%),
-            radial-gradient(ellipse 70px 90px at 35% 75%, rgba(80,220,255,0.07) 0%, transparent 60%),
-            radial-gradient(ellipse 110px 80px at 50% 10%, rgba(80,220,255,0.08) 0%, transparent 60%)
+            radial-gradient(ellipse 110px 90px at 22% 30%, rgba(56,200,232,0.14) 0%, transparent 60%),
+            radial-gradient(ellipse 90px 110px at 60% 55%, rgba(56,200,232,0.12) 0%, transparent 60%),
+            radial-gradient(ellipse 100px 80px at 78% 20%, rgba(38,210,255,0.13) 0%, transparent 60%),
+            radial-gradient(ellipse 80px 100px at 35% 75%, rgba(56,200,232,0.11) 0%, transparent 60%),
+            radial-gradient(ellipse 120px 90px at 50% 10%, rgba(38,220,255,0.12) 0%, transparent 60%),
+            radial-gradient(ellipse 95px 75px at 85% 68%, rgba(26,120,136,0.10) 0%, transparent 60%)
           `,
         }}
       />

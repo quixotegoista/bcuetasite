@@ -93,18 +93,18 @@ export function GlassShard({
         {/* Blur + hover intensify */}
         <div className="absolute inset-0 backdrop-blur-[2px] transition-all duration-500 group-hover:backdrop-blur-md group-hover:bg-bg-glass-hover" />
 
-        {/* Top-left light catch — like glass catching underwater light */}
+        {/* Top-left light catch — P3R teal-cyan underwater light */}
         <div
-          className="pointer-events-none absolute inset-0 opacity-[0.05] group-hover:opacity-[0.10] transition-opacity duration-500"
+          className="pointer-events-none absolute inset-0 opacity-[0.06] group-hover:opacity-[0.14] transition-opacity duration-500"
           style={{
-            background: "linear-gradient(128deg, rgba(150,210,240,0.25) 0%, rgba(100,170,210,0.08) 30%, transparent 55%)",
+            background: "linear-gradient(128deg, rgba(56,200,232,0.30) 0%, rgba(26,120,136,0.12) 25%, transparent 50%)",
           }}
         />
 
-        {/* Inner edge glow */}
+        {/* Inner edge glow — P3R cyan border */}
         <div
-          className="pointer-events-none absolute inset-0 opacity-[0.05] group-hover:opacity-[0.11] transition-opacity duration-500"
-          style={{ clipPath: clip, boxShadow: "inset 0 0 0 1px rgba(200,230,255,0.35)" }}
+          className="pointer-events-none absolute inset-0 opacity-[0.06] group-hover:opacity-[0.14] transition-opacity duration-500"
+          style={{ clipPath: clip, boxShadow: "inset 0 0 0 1px rgba(56,200,232,0.30)" }}
         />
 
         {/* Hairline cracks */}

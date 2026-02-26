@@ -81,7 +81,7 @@ export function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.65, delay: 0.85 }}
         >
-          Uma visual novel de mistério e humor.
+          Uma visual novel que serve pra você lembrar do seu passado.
         </motion.p>
 
         {/* CTA */}

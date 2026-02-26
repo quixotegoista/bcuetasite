@@ -17,7 +17,7 @@ const crimson = Crimson_Text({
 export const metadata: Metadata = {
   title: "Glass Sentence - Visual Novel",
   description:
-    "Glass Sentence - uma visual novel de misterio e humor.",
+    "Glass Sentence - uma visual novel sobre misterio, humor e memorias fragmentadas.",
 };
 
 export const viewport: Viewport = {

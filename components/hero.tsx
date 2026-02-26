@@ -81,7 +81,7 @@ export function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.65, delay: 0.85 }}
         >
-          Uma visual novel cuja finalidade é você lembrar do seu passado.
+          Uma visual novel sobre fragmentos de memoria, identidade e as verdades que preferimos esquecer.
         </motion.p>
 
         {/* CTA */}

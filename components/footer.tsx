@@ -17,7 +17,7 @@ export function Footer() {
             Glass Sentence
           </span>
           <p className="text-sm text-text-muted">
-            Visual novel de mistério e humor.
+            Uma visual novel de misterio, humor e memorias fragmentadas.
           </p>
         </motion.div>
         <span className="text-xs text-text-muted/40">

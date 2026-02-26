@@ -59,7 +59,8 @@ function PcWithWindows() {
         <line x1="48" y1="58" x2="48" y2="72" />
         <line x1="30" y1="72" x2="66" y2="72" strokeLinecap="round" />
       </svg>
-      <WindowsIcon className="absolute h-7 w-7 text-text-secondary" style={{ marginTop: "-8px" }} />
+      {/* Centered inside the monitor screen area (y: 2..58, center = 30; x: 4..92, center = 48) */}
+      <WindowsIcon className="absolute h-7 w-7 text-text-secondary" style={{ top: "16px", left: "50%", transform: "translateX(-50%)" }} />
     </div>
   );
 }
@@ -95,7 +96,7 @@ export default function DownloadPage() {
           Download
         </h1>
         <p className="max-w-sm text-base leading-relaxed text-text-secondary">
-          Escolha a plataforma para baixar Glass Sentence.
+          Selecione sua plataforma para iniciar o download.
         </p>
       </motion.div>
 
@@ -207,7 +208,8 @@ export default function DownloadPage() {
                     <span className="text-sm font-medium text-text-primary">Aviso</span>
                   </div>
                   <p className="text-sm leading-relaxed text-text-secondary">
-                    Esta build do jogo e muito antiga. A qualidade atual esta extremamente superior ao que voce vai encontrar aqui. Nao julgue o produto final por essa versao.
+                    Esta build representa uma fase inicial do desenvolvimento. O jogo evoluiu consideravelmente desde
+                    esta versao e nao reflete a qualidade do produto final.
                   </p>
                 </div>
               </GlassShard>
@@ -253,7 +255,7 @@ export default function DownloadPage() {
                     </span>
                   </div>
                   <p className="max-w-xs text-sm leading-relaxed text-text-secondary">
-                    A beta esta disponivel apenas para Android no momento. A versao para PC sera lancada junto com o Capitulo 1.
+                    No momento, a versao beta esta disponivel exclusivamente para Android. A versao para Windows sera lancada junto ao Capitulo 1.
                   </p>
                 </div>
               </div>

@@ -38,7 +38,7 @@ export default async function SneakPeeksPage({ searchParams }: PageProps) {
   const peeks = getSneakPeeks();
 
   return (
-    <main className="relative min-h-screen px-6 py-20" style={{ background: "#d8e8f2" }}>
+    <main className="relative min-h-screen px-6 py-20" style={{ background: "#9ab8cc" }}>
 
       {/* Overlay animado fundo claro */}
       <WaterOverlayLight />

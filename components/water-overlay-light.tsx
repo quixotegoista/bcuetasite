@@ -95,8 +95,8 @@ export function WaterOverlayLight() {
   return (
     <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
 
-      {/* Fundo off-white base */}
-      <div className="absolute inset-0" style={{ background: "#d8e8f2" }} />
+      {/* Fundo base */}
+      <div className="absolute inset-0" style={{ background: "#9ab8cc" }} />
 
       {/* Gradiente suave de profundidade */}
       <div
@@ -104,10 +104,10 @@ export function WaterOverlayLight() {
         style={{
           background: `linear-gradient(
             170deg,
-            rgba(200,224,240,1) 0%,
-            rgba(188,216,236,1) 35%,
-            rgba(176,208,232,1) 70%,
-            rgba(164,200,228,1) 100%
+            rgba(130,170,196,1) 0%,
+            rgba(118,160,188,1) 35%,
+            rgba(106,150,180,1) 70%,
+            rgba(94,140,172,1) 100%
           )`,
         }}
       />

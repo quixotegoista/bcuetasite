@@ -8,21 +8,21 @@ const steps: {
   shape: ShardShape; rot: number; active: boolean;
 }[] = [
   {
-    label: "Agora",
-    title: "APK disponível",
-    text: "Uma versão antiga está disponível pra baixar. Não é a versão final, mas dá pra ter uma ideia do jogo.",
+    label: "Atual",
+    title: "Beta Pública",
+    text: "Uma versão preliminar está disponível para download. Ela representa um estágio inicial do desenvolvimento e serve como uma amostra da proposta do projeto.",
     shape: "shard1", rot: -1.5, active: true,
   },
   {
     label: "Próximo",
-    title: "Capítulo 1 completo",
-    text: "Quando o primeiro capítulo estiver pronto, vai sair a versão oficial e estável do jogo.",
+    title: "Capítulo 1",
+    text: "O primeiro capítulo completo trará a experiência integral de Glass Sentence, com narrativa, sistemas e qualidade visual finalizados.",
     shape: "shard4", rot: 2, active: false,
   },
   {
-    label: "Depois",
-    title: "Preview do próximo capítulo",
-    text: "Depois de cada lançamento oficial, sai uma preview do capítulo seguinte. Vai ser assim com todo capítulo novo.",
+    label: "Em seguida",
+    title: "Preview do Capítulo Seguinte",
+    text: "Após cada lançamento oficial, uma preview antecipada do próximo capítulo será disponibilizada. Esse ciclo se repetirá ao longo de todo o desenvolvimento.",
     shape: "shard6", rot: -2.5, active: false,
   },
 ];
@@ -96,7 +96,7 @@ export function Roadmap() {
           viewport={{ once: true }}
           transition={{ delay: 0.4 }}
         >
-          Esse ciclo se repete a cada capítulo: lançamento oficial, depois preview do próximo.
+          O ciclo de lançamento segue esse modelo: versão oficial seguida de preview do próximo capítulo.
         </motion.p>
       </div>
     </section>

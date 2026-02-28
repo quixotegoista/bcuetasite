@@ -55,7 +55,7 @@ export function Roadmap() {
               )}
               <div className="flex-1">
                 <GlassShard shape={SHAPES[i % SHAPES.length].shape} delay={i * 0.12} rotate={SHAPES[i % SHAPES.length].rot}>
-                  <div className="flex flex-col gap-3 px-10 py-11 sm:px-14 sm:py-13">
+                  <div className="flex flex-col items-center gap-3 px-10 py-11 text-center sm:px-14 sm:py-13">
                     <span className={`text-[11px] font-medium tracking-[0.22em] uppercase ${
                       step.active ? "text-text-primary" : "text-text-muted"
                     }`}>

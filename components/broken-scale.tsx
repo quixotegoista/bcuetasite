@@ -3,170 +3,132 @@
 import { motion } from "framer-motion";
 
 /**
- * Detailed broken Scale of Justice.
- * — Ornate post with ring details and tick marks
- * — Concentric pivot crown
- * — Left arm raised (lighter pan), right arm dropped (heavier)
- * — Left pan: intact bowl with decorative dots
- * — Right pan: deformed, cracked, chipped
- * — Right chain: one bent/broken link
- * — Hairline fractures on post and beam
- * — Floor debris: 3 small shard triangles
+ * Scale of Justice - Persona 3 Reload Style
+ * - Fix do Eixo: transformOrigin absoluto e "Pino" visual para prender a barra ao poste.
+ * - Efeitos Suaves: Partículas morrem dentro da tela com um fadeout gradual e longo.
+ * - Alto Contraste (Deep Blue/Black/Cyan/White).
  */
 export function BrokenScale() {
+  const p3Blue = "#00D2FF"; // Bright Cyan characteristic of P3R
+  const p3Dark = "#001A2E"; // Deep velvet blue
+
   return (
     <motion.div
-      className="flex items-center justify-center"
-      initial={{ opacity: 0, y: -12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
+      className="relative flex items-center justify-center p-12"
+      initial={{ opacity: 0, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.6 }}
     >
-      <svg
-        viewBox="0 0 340 270"
-        className="h-40 w-auto sm:h-52 md:h-60"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-label="Balança da justiça quebrada"
+      {/* Background Decorative Shard (The P3R "Glass" effect) */}
+      <motion.svg
+        viewBox="0 0 400 400"
+        className="absolute h-64 w-64 opacity-20 pointer-events-none"
+        animate={{ rotate: [0, 5, 0] }}
+        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
       >
+        <path d="M50,100 L350,50 L300,350 L80,300 Z" fill={p3Blue} />
+      </motion.svg>
+
+      <svg
+        viewBox="0 0 340 300"
+        className="relative h-60 w-auto drop-shadow-[0_0_20px_rgba(0,210,255,0.4)] overflow-visible"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-label="Balança Estilo Persona 3 Reload"
+      >
+        <defs>
+          <linearGradient id="p3Gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="100%" stopColor={p3Blue} />
+          </linearGradient>
+        </defs>
+
         {/* ── BASE ── */}
-        <rect x="136" y="244" width="68" height="8" rx="1.5"
-          stroke="white" strokeWidth=".8" strokeOpacity=".28" />
-        <line x1="136" y1="248" x2="204" y2="248"
-          stroke="white" strokeWidth="2.4" strokeOpacity=".56" />
-        <path d="M136 248 L116 260 L100 260" stroke="white" strokeWidth="2" strokeOpacity=".46" fill="none" />
-        <line x1="92" y1="260" x2="108" y2="260" stroke="white" strokeWidth="2.6" strokeOpacity=".42" />
-        <rect x="88" y="258" width="22" height="6" rx="1.5"
-          stroke="white" strokeWidth=".8" strokeOpacity=".24" />
-        <path d="M204 248 L224 260 L240 260" stroke="white" strokeWidth="2" strokeOpacity=".46" fill="none" />
-        <line x1="232" y1="260" x2="248" y2="260" stroke="white" strokeWidth="2.6" strokeOpacity=".42" />
-        <rect x="228" y="258" width="22" height="6" rx="1.5"
-          stroke="white" strokeWidth=".8" strokeOpacity=".24" />
+        <path d="M110 280 L230 280 L250 295 L90 295 Z" fill="white" />
+        <path d="M120 285 L220 285" stroke={p3Dark} strokeWidth="3" strokeOpacity="0.3" />
 
-        {/* ── POST ── */}
-        <line x1="170" y1="42" x2="170" y2="248" stroke="white" strokeWidth="3" strokeOpacity=".64" />
-        {/* Fine side lines */}
-        <line x1="167.5" y1="42" x2="167.5" y2="248" stroke="white" strokeWidth=".5" strokeOpacity=".09" />
-        <line x1="172.5" y1="42" x2="172.5" y2="248" stroke="white" strokeWidth=".5" strokeOpacity=".09" />
-        {/* Decorative rings */}
-        <ellipse cx="170" cy="88"  rx="8" ry="4" stroke="white" strokeWidth="1.3" strokeOpacity=".3" />
-        <ellipse cx="170" cy="148" rx="8" ry="4" stroke="white" strokeWidth="1.3" strokeOpacity=".22" />
-        <ellipse cx="170" cy="204" rx="8" ry="4" stroke="white" strokeWidth="1.2" strokeOpacity=".17" />
-        {/* Tick marks */}
-        <line x1="166" y1="118" x2="174" y2="118" stroke="white" strokeWidth=".7" strokeOpacity=".16" />
-        <line x1="166" y1="178" x2="174" y2="178" stroke="white" strokeWidth=".7" strokeOpacity=".16" />
-        {/* Post fractures */}
-        <motion.path d="M167 98 L173 112 L168 124 L172 132"
-          stroke="white" strokeWidth="1.1" strokeOpacity=".26" fill="none"
-          initial={{ pathLength: 0 }} animate={{ pathLength: 1 }}
-          transition={{ duration: 1.6, delay: 0.7, ease: "easeOut" }} />
-        <motion.path d="M170 160 L165 168 L169 175"
-          stroke="white" strokeWidth=".85" strokeOpacity=".18" fill="none"
-          initial={{ pathLength: 0 }} animate={{ pathLength: 1 }}
-          transition={{ duration: 1, delay: 1.2, ease: "easeOut" }} />
+        {/* ── CENTRAL POST ── */}
+        <path d="M160 280 L180 280 L175 40 L165 40 Z" fill="white" stroke={p3Blue} strokeWidth="2" />
+        <path d="M170 60 L175 60 L178 280 L173 280 Z" fill={p3Dark} fillOpacity="0.6" />
+        
+        {/* Detalhes do poste */}
+        <ellipse cx="170" cy="80" rx="8" ry="4" stroke={p3Blue} strokeWidth="1.3" strokeOpacity="0.4" fill="none" />
+        <ellipse cx="170" cy="160" rx="8" ry="4" stroke={p3Blue} strokeWidth="1.3" strokeOpacity="0.3" fill="none" />
+        <path d="M165 130 L172 135 L168 145 L174 150" fill="none" stroke={p3Dark} strokeWidth="1.5" opacity="0.6" />
+        <path d="M172 200 L168 208 L175 215" fill="none" stroke={p3Dark} strokeWidth="1.5" opacity="0.6" />
 
-        {/* ── PIVOT CROWN ── */}
-        <circle cx="170" cy="42" r="18" stroke="white" strokeWidth=".7" strokeOpacity=".12" />
-        <circle cx="170" cy="42" r="13" stroke="white" strokeWidth="1"  strokeOpacity=".25" />
-        <circle cx="170" cy="42" r="8"  stroke="white" strokeWidth="1.6" strokeOpacity=".50" />
-        <circle cx="170" cy="42" r="3.5" stroke="white" strokeWidth="1.3" strokeOpacity=".66" />
-        <circle cx="170" cy="42" r="1.5" fill="white" fillOpacity=".4" />
-        {/* Spokes */}
-        <line x1="170" y1="24" x2="170" y2="30" stroke="white" strokeWidth="1.2" strokeOpacity=".36" />
-        <line x1="188" y1="42" x2="182" y2="42" stroke="white" strokeWidth="1.2" strokeOpacity=".36" />
-        <line x1="152" y1="42" x2="158" y2="42" stroke="white" strokeWidth="1.2" strokeOpacity=".36" />
-        <line x1="182" y1="30" x2="178" y2="34" stroke="white" strokeWidth=".9" strokeOpacity=".20" />
-        <line x1="158" y1="30" x2="162" y2="34" stroke="white" strokeWidth=".9" strokeOpacity=".20" />
-
-        {/* ── BEAM — left raised, right dropped ── */}
-        <line x1="28"  y1="62" x2="170" y2="54" stroke="white" strokeWidth="2.3" strokeOpacity=".66" />
-        <line x1="170" y1="54" x2="312" y2="76" stroke="white" strokeWidth="2.3" strokeOpacity=".66" />
-        {/* Beam end ornaments */}
-        <circle cx="28"  cy="62" r="6" stroke="white" strokeWidth="1.6" strokeOpacity=".56" />
-        <circle cx="28"  cy="62" r="2.5" fill="white" fillOpacity=".26" />
-        <circle cx="312" cy="76" r="6" stroke="white" strokeWidth="1.6" strokeOpacity=".56" />
-        <circle cx="312" cy="76" r="2.5" fill="white" fillOpacity=".26" />
-        {/* Notch marks on beam */}
-        <line x1="100" y1="56" x2="100" y2="62" stroke="white" strokeWidth="1" strokeOpacity=".16" />
-        <line x1="240" y1="66" x2="240" y2="72" stroke="white" strokeWidth="1" strokeOpacity=".16" />
-        {/* Crack near right end */}
-        <motion.path d="M265 70 L271 66 L276 72"
-          stroke="white" strokeWidth=".85" strokeOpacity=".24" fill="none"
-          initial={{ pathLength: 0 }} animate={{ pathLength: 1 }}
-          transition={{ duration: .8, delay: 1.0 }} />
-
-        {/* ── LEFT CHAINS (intact) ── */}
-        <line x1="28" y1="68" x2="25" y2="79"  stroke="white" strokeWidth="1.4" strokeOpacity=".46" />
-        <ellipse cx="25" cy="83"  rx="4" ry="5.5" stroke="white" strokeWidth="1.2" strokeOpacity=".40" />
-        <line x1="25" y1="88" x2="23" y2="99"  stroke="white" strokeWidth="1.4" strokeOpacity=".46" />
-        <ellipse cx="23" cy="103" rx="4" ry="5.5" stroke="white" strokeWidth="1.2" strokeOpacity=".40" />
-        <line x1="23" y1="108" x2="24" y2="119" stroke="white" strokeWidth="1.4" strokeOpacity=".44" />
-        <ellipse cx="24" cy="123" rx="4" ry="5.5" stroke="white" strokeWidth="1.2" strokeOpacity=".38" />
-        <line x1="24" y1="128" x2="23" y2="139" stroke="white" strokeWidth="1.4" strokeOpacity=".42" />
-
-        {/* ── LEFT PAN (intact) ── */}
-        <line x1="5"  y1="152" x2="23" y2="139" stroke="white" strokeWidth="1.2" strokeOpacity=".46" />
-        <line x1="58" y1="148" x2="23" y2="139" stroke="white" strokeWidth="1.2" strokeOpacity=".46" />
-        <path d="M4 158 Q6 170 31 174 Q56 178 62 166 L62 156 Q56 150 31 148 Q6 146 4 158 Z"
-          stroke="white" strokeWidth="1.8" strokeOpacity=".56" fill="none" />
-        <ellipse cx="33" cy="163" rx="18" ry="6" stroke="white" strokeWidth=".7" strokeOpacity=".14" />
-        <line x1="4" y1="158" x2="62" y2="156" stroke="white" strokeWidth="1" strokeOpacity=".26" />
-        <circle cx="14" cy="157" r="1.3" fill="white" fillOpacity=".18" />
-        <circle cx="32" cy="157" r="1.3" fill="white" fillOpacity=".18" />
-        <circle cx="52" cy="157" r="1.3" fill="white" fillOpacity=".18" />
-        <motion.path d="M22 158 L27 153 L24 150"
-          stroke="white" strokeWidth=".9" strokeOpacity=".24" fill="none"
-          initial={{ pathLength: 0 }} animate={{ pathLength: 1 }}
-          transition={{ duration: .7, delay: 1.4 }} />
-
-        {/* ── RIGHT CHAINS (one bent/broken link) ── */}
-        <line x1="312" y1="82" x2="316" y2="93"  stroke="white" strokeWidth="1.4" strokeOpacity=".46" />
-        <ellipse cx="316" cy="97"  rx="4" ry="5.5" stroke="white" strokeWidth="1.2" strokeOpacity=".40" />
-        <line x1="316" y1="102" x2="314" y2="113" stroke="white" strokeWidth="1.4" strokeOpacity=".46" />
-        <ellipse cx="314" cy="117" rx="4" ry="5.5" stroke="white" strokeWidth="1.2" strokeOpacity=".40" />
-        {/* Bent link */}
-        <path d="M314 122 L319 128 L314 136 L309 132"
-          stroke="white" strokeWidth="1.2" strokeOpacity=".30" fill="none" />
-        <line x1="314" y1="136" x2="314" y2="148" stroke="white" strokeWidth="1.4" strokeOpacity=".40" />
-        <ellipse cx="314" cy="152" rx="4" ry="5.5" stroke="white" strokeWidth="1.2" strokeOpacity=".36" />
-        <line x1="314" y1="157" x2="314" y2="168" stroke="white" strokeWidth="1.4" strokeOpacity=".38" />
-
-        {/* ── RIGHT PAN (deformed, cracked) ── */}
-        <line x1="287" y1="180" x2="314" y2="168" stroke="white" strokeWidth="1.2" strokeOpacity=".46" />
-        <line x1="341" y1="184" x2="314" y2="168" stroke="white" strokeWidth="1.2" strokeOpacity=".46" />
-        <path d="M285 186 Q288 200 313 204 Q338 208 343 194 L344 184 Q338 178 313 176 Q288 174 285 186 Z"
-          stroke="white" strokeWidth="1.8" strokeOpacity=".54" fill="none" />
-        <ellipse cx="315" cy="192" rx="19" ry="7" stroke="white" strokeWidth=".7" strokeOpacity=".12" />
-        <line x1="285" y1="186" x2="344" y2="184" stroke="white" strokeWidth="1" strokeOpacity=".24" />
-        <circle cx="296" cy="185" r="1.3" fill="white" fillOpacity=".16" />
-        <circle cx="314" cy="185" r="1.3" fill="white" fillOpacity=".16" />
-        <circle cx="332" cy="185" r="1.3" fill="white" fillOpacity=".16" />
-        {/* Pan cracks */}
-        <motion.path d="M300 185 L295 179 L290 185" stroke="white" strokeWidth=".85" strokeOpacity=".22" fill="none"
-          initial={{ pathLength: 0 }} animate={{ pathLength: 1 }}
-          transition={{ duration: .6, delay: 1.1 }} />
-        <motion.path d="M320 185 L326 179 L330 186 L326 182"
-          stroke="white" strokeWidth=".9" strokeOpacity=".24" fill="none"
-          initial={{ pathLength: 0 }} animate={{ pathLength: 1 }}
-          transition={{ duration: .7, delay: 1.3 }} />
-        <motion.path d="M338 185 L342 180 L344 188"
-          stroke="white" strokeWidth=".7" strokeOpacity=".18" fill="none"
-          initial={{ pathLength: 0 }} animate={{ pathLength: 1 }}
-          transition={{ duration: .5, delay: 1.5 }} />
-
-        {/* Falling shard from right pan */}
+        {/* ── ESTRUTURA MÓVEL (BARRA E PRATOS) ── */}
         <motion.g
-          initial={{ opacity: 0, y: 0, rotate: 0 }}
-          animate={{ opacity: [0, 0.38, 0.18, 0], y: [0, 14, 30, 52], rotate: [0, 14, 28, 42] }}
-          transition={{ duration: 3.2, delay: 2, ease: "easeIn" }}
+          animate={{ rotate: [-4, 4, -4] }}
+          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+          // O transformOrigin absoluto crava a rotação exatamente no milímetro do eixo
+          style={{ transformOrigin: "170px 67.5px" }} 
         >
-          <path d="M340 192 L346 196 L343 203 L337 199 Z"
-            stroke="white" strokeWidth=".6" fill="white" fillOpacity=".04" strokeOpacity=".2" />
+          {/* THE BEAM */}
+          <path d="M40 90 L170 60 L300 110 L300 125 L170 75 L40 105 Z" fill="url(#p3Gradient)" />
+          <path d="M220 85 L225 93 L220 98" fill="none" stroke={p3Dark} strokeWidth="1.5" opacity="0.6" />
+
+          {/* PRATO ESQUERDO (Intacto) */}
+          <g transform="translate(40, 100)">
+            <path d="M0 0 L-20 60 M0 0 L20 60" stroke="white" strokeWidth="4" strokeLinecap="round" />
+            <path d="M-25 60 L25 60 L15 85 L-15 85 Z" fill="white" />
+            <path d="M-20 65 L20 65" stroke={p3Dark} strokeWidth="2" />
+            <path d="M-5 65 L0 75 L-3 80" fill="none" stroke={p3Dark} strokeWidth="1.5" opacity="0.5" />
+          </g>
+
+          {/* PRATO DIREITO (Trincado) */}
+          <g transform="translate(300, 120)">
+            <path d="M0 0 L-20 60" stroke="white" strokeWidth="4" strokeLinecap="round" />
+            <path d="M0 0 L20 60" stroke="white" strokeWidth="4" strokeDasharray="25 4" strokeLinecap="round" />
+            
+            {/* Tigela com formato original faltando pequenas lascas */}
+            <path d="M-25 60 L15 60 L10 66 L25 65 L15 85 L-5 85 L-10 75 L-15 85 Z" fill="white" />
+            <path d="M-20 65 L10 65" stroke={p3Dark} strokeWidth="2" />
+
+            {/* Rachaduras */}
+            <path d="M-10 60 L-5 70 L-15 75" fill="none" stroke={p3Dark} strokeWidth="1.5" opacity="0.6" />
+            <path d="M10 85 L15 75 L22 78" fill="none" stroke={p3Dark} strokeWidth="1" opacity="0.5" />
+          </g>
         </motion.g>
 
-        {/* ── FLOOR DEBRIS ── */}
-        <path d="M115 262 L122 255 L127 264 Z" stroke="white" strokeWidth=".7" strokeOpacity=".12" />
-        <path d="M225 265 L232 258 L236 267 Z" stroke="white" strokeWidth=".65" strokeOpacity=".10" />
-        <path d="M76 258 L83 253 L85 260 Z"    stroke="white" strokeWidth=".55" strokeOpacity=".08" />
+        {/* ── EIXO VISUAL (PINO) ── */}
+        {/* Adicionado em cima da barra: esse círculo ancora o olho humano e tira a ilusão de "escorregar" */}
+        <circle cx="170" cy="67.5" r="4.5" fill={p3Dark} stroke={p3Blue} strokeWidth="1.5" />
+        <circle cx="170" cy="67.5" r="1.5" fill="white" />
+
+        {/* ── CACOS FLUTUANTES (Fadeout gradual e contido na tela) ── */}
+        {[...Array(12)].map((_, i) => {
+          const spawnY = 280 + Math.random() * 15; 
+          const startX = 10 + Math.random() * 320; 
+          
+          // endY alterado: Agora os cacos morrem de certeza DENTRO da tela (entre o y=20 e y=60)
+          // Isso impede que eles sejam cortados pelo limite do SVG antes de sumirem
+          const endY = 20 + Math.random() * 40; 
+          
+          const duration = 5 + Math.random() * 4;
+          const delay = Math.random() * 8;
+
+          return (
+            <motion.path
+              key={i}
+              d="M5,0 L10,5 L5,10 L0,5 Z"
+              fill={i % 3 === 0 ? "white" : p3Blue}
+              initial={{ x: startX, y: spawnY, opacity: 0, rotate: 0 }}
+              animate={{ 
+                y: [spawnY, endY], 
+                opacity: [0, 0.8, 0.8, 0], 
+                rotate: [0, 360]
+              }}
+              transition={{
+                duration: duration, 
+                repeat: Infinity, 
+                delay: delay, 
+                ease: "linear",
+                // Fadein de 0% a 10%, voo nítido de 10% a 50%, e um LONG fadeout dos 50% até 100% da viagem.
+                times: [0, 0.1, 0.5, 1] 
+              }}
+            />
+          );
+        })}
       </svg>
     </motion.div>
   );

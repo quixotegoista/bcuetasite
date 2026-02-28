@@ -105,7 +105,7 @@ export function SneakPeekGallery({ peeks, initialSlug }: Props) {
 
   if (peeks.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-32 text-text-muted">
+      <div className="flex flex-col items-center justify-center py-32" style={{ color: "rgba(26,80,120,0.55)" }}>
         <EyeIcon />
         <p className="mt-4 text-sm tracking-wide">{SNEAK_PEEKS_PAGE.emptyMessage}</p>
       </div>
@@ -139,7 +139,7 @@ export function SneakPeekGallery({ peeks, initialSlug }: Props) {
 
                 {/* Overlay hover */}
                 <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-all duration-500 group-hover:bg-black/40">
-                  <span className="flex items-center gap-2 rounded-full border border-border-glass-hover bg-bg-glass px-4 py-2 text-xs font-medium tracking-[0.14em] uppercase text-text-primary opacity-0 backdrop-blur-sm transition-all duration-300 group-hover:opacity-100">
+                  <span className="flex items-center gap-2 rounded-full border border-white/30 bg-white/20 px-4 py-2 text-xs font-medium tracking-[0.14em] uppercase text-white opacity-0 backdrop-blur-sm transition-all duration-300 group-hover:opacity-100">
                     <EyeIcon />
                     Ver
                   </span>

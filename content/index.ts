@@ -7,14 +7,14 @@
 
 // ─── META / SEO ───────────────────────────────────────
 export const META = {
-  title: "Glass Sentence - Visual Novel",
+  title: "Glass Sentence - In-Dev",
   description:
-    "Glass Sentence — uma visual novel sobre mistério, humor e memórias fragmentadas.",
+    "Acesse o site para mais informações.",
 };
 
 // ─── HERO (seção principal) ───────────────────────────
 export const HERO = {
-  tag: "Visual Novel",
+  tag: "In-Dev",
   title: {
     line1: "Glass",
     line2: "Sentence",
@@ -31,19 +31,19 @@ export const GAME_INFO = {
   features: [
     {
       title: "Mistério",
-      text: "Cada fragmento da narrativa esconde pistas e conexões. A verdade se revela gradualmente, para quem souber procurar.",
+      text: "A narrativa se constrói em camadas. Detalhes aparentemente simples carregam peso, e as respostas raramente vêm de forma direta.",
     },
     {
       title: "Humor",
-      text: "Diálogos afiados e situações inesperadas quebram a tensão. Glass Sentence não se leva a sério o tempo todo — e esse é o charme.",
+      text: "Entre tensões e silêncios, há espaço para ironia e situações desconcertantes. O humor surge com naturalidade, sem quebrar o tom da obra.",
     },
     {
       title: "Escolhas",
-      text: "Suas decisões moldam a experiência e direcionam o rumo da história. Cada caminho revela facetas diferentes da narrativa.",
+      text: "As decisões não existem apenas para variar diálogos. Elas alteram perspectivas, revelam nuances e influenciam o desdobrar dos acontecimentos.",
     },
     {
       title: "Visual Novel",
-      text: "Uma experiência narrativa interativa com foco em história, personagens e atmosfera. Leia, escolha e descubra.",
+      text: "Uma experiência narrativa centrada em atmosfera, ritmo e construção de personagens. Leitura atenta e envolvimento são parte essencial da jornada.",
     },
   ],
 };
@@ -58,7 +58,7 @@ export const ROADMAP = {
     {
       label: "Atual",
       title: "Beta Pública",
-      text: "Uma versão preliminar está disponível para download. Ela representa um estágio inicial do desenvolvimento e serve como uma amostra da proposta do projeto.",
+      text: "Uma versão preliminar está disponível para download. Ela representa um estágio inicial do desenvolvimento e serve como uma amostra do projeto.",
       active: true,
     },
     {

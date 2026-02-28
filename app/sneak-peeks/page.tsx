@@ -46,7 +46,7 @@ export default async function SneakPeeksPage({ searchParams }: PageProps) {
       {/* =======================================
           DARK ZONE — header, titulo, navegacao
           ======================================= */}
-      <section className="relative z-10 px-6 pb-48 pt-20">
+      <section className="relative z-10 px-6 pb-64 pt-20">
         {/* Voltar */}
         <div className="mb-16">
           <Link

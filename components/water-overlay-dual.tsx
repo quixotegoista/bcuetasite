@@ -26,13 +26,13 @@ function seededRandom(seed: number) {
   };
 }
 
-// The diagonal split is at roughly 38% from top, going from 32% on left to 44% on right
-const DARK_CLIP = "polygon(0 0, 100% 0, 100% 42%, 0 34%)";
-const LIGHT_CLIP = "polygon(0 34%, 100% 42%, 100% 100%, 0 100%)";
+// The diagonal split: lower and more tilted — left edge at 48%, right edge at 68%
+const DARK_CLIP = "polygon(0 0, 100% 0, 100% 68%, 0 48%)";
+const LIGHT_CLIP = "polygon(0 48%, 100% 68%, 100% 100%, 0 100%)";
 
 // Slightly expanded clips for the clash glow zone
-const CLASH_TOP = 33;
-const CLASH_BOTTOM = 45;
+const CLASH_TOP = 47;
+const CLASH_BOTTOM = 70;
 
 // Pre-generate all random data deterministically
 const rng1 = seededRandom(42);
@@ -171,10 +171,12 @@ export function WaterOverlayDual() {
       <div
         className="absolute inset-x-0 z-[3]"
         style={{
-          top: "28%",
-          height: "16%",
+          top: "42%",
+          height: "18%",
           background: "linear-gradient(to bottom, #020810 0%, rgba(2,8,16,0.85) 20%, rgba(5,13,26,0.50) 45%, rgba(7,20,36,0.20) 70%, transparent 100%)",
           pointerEvents: "none",
+          transform: "skewY(6deg)",
+          transformOrigin: "left center",
         }}
       />
 
@@ -182,10 +184,12 @@ export function WaterOverlayDual() {
       <div
         className="absolute inset-x-0 z-[3]"
         style={{
-          top: "34%",
-          height: "16%",
+          top: "52%",
+          height: "18%",
           background: "linear-gradient(to top, #d4e2ec 0%, rgba(212,226,236,0.80) 20%, rgba(220,232,240,0.45) 45%, rgba(228,238,244,0.15) 70%, transparent 100%)",
           pointerEvents: "none",
+          transform: "skewY(6deg)",
+          transformOrigin: "left center",
         }}
       />
 
@@ -219,7 +223,7 @@ export function WaterOverlayDual() {
 
           {/* Wide soft outer glow */}
           <path
-            d="M0,340 C120,310 200,355 360,330 C520,305 580,360 720,345 C860,330 940,370 1080,350 C1220,330 1320,365 1440,345"
+            d="M0,460 C100,448 220,478 360,470 C500,462 600,510 720,505 C840,500 960,545 1080,540 C1200,535 1340,575 1440,570"
             fill="none"
             stroke="rgba(56,200,232,0.12)"
             strokeWidth="40"
@@ -228,7 +232,7 @@ export function WaterOverlayDual() {
 
           {/* Medium glow halo */}
           <path
-            d="M0,340 C120,310 200,355 360,330 C520,305 580,360 720,345 C860,330 940,370 1080,350 C1220,330 1320,365 1440,345"
+            d="M0,460 C100,448 220,478 360,470 C500,462 600,510 720,505 C840,500 960,545 1080,540 C1200,535 1340,575 1440,570"
             fill="none"
             stroke="rgba(56,200,232,0.22)"
             strokeWidth="12"
@@ -237,7 +241,7 @@ export function WaterOverlayDual() {
 
           {/* Core bright line */}
           <path
-            d="M0,340 C120,310 200,355 360,330 C520,305 580,360 720,345 C860,330 940,370 1080,350 C1220,330 1320,365 1440,345"
+            d="M0,460 C100,448 220,478 360,470 C500,462 600,510 720,505 C840,500 960,545 1080,540 C1200,535 1340,575 1440,570"
             fill="none"
             stroke="url(#clash-gradient)"
             strokeWidth="2.5"
@@ -246,7 +250,7 @@ export function WaterOverlayDual() {
 
           {/* Secondary shimmer line (slightly offset) */}
           <path
-            d="M0,342 C130,315 210,358 370,334 C530,310 590,364 730,349 C870,334 950,373 1090,354 C1230,335 1330,368 1440,348"
+            d="M0,463 C110,452 230,482 370,474 C510,466 610,514 730,509 C850,504 970,548 1090,544 C1210,540 1350,578 1440,573"
             fill="none"
             stroke="rgba(200,250,255,0.15)"
             strokeWidth="1"
@@ -257,13 +261,13 @@ export function WaterOverlayDual() {
 
       {/* Small bright accent dots along the wave */}
       <div className="absolute inset-0 z-[5]" style={{ pointerEvents: "none" }}>
-        {[18, 32, 50, 68, 85].map((pct, i) => (
+        {[12, 30, 50, 70, 88].map((pct, i) => (
           <div
             key={`clash-dot-${i}`}
             className="absolute rounded-full"
             style={{
               left: `${pct}%`,
-              top: `${37 + Math.sin(pct * 0.08) * 2 + clashShift}%`,
+              top: `${51 + pct * 0.14 + Math.sin(pct * 0.1) * 1.5 + clashShift}%`,
               width: 4 + (i % 2) * 2,
               height: 4 + (i % 2) * 2,
               background: "rgba(200,250,255,0.55)",

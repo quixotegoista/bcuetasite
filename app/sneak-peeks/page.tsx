@@ -100,7 +100,7 @@ export default async function SneakPeeksPage({ searchParams }: PageProps) {
         <div className="mt-16 flex justify-center">
           <div
             className="h-px w-48"
-            style={{ background: "linear-gradient(to right, transparent, rgba(26,120,136,0.30), transparent)" }}
+            style={{ background: "linear-gradient(to right, transparent, rgba(20,80,140,0.25), transparent)" }}
           />
         </div>
       </section>

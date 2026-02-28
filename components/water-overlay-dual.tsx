@@ -130,9 +130,9 @@ export function WaterOverlayDual() {
   ];
 
   const lightConfettiColors = [
-    "rgba(14,80,110,0.50)",
-    "rgba(20,120,150,0.45)",
-    "rgba(16,60,130,0.48)",
+    "rgba(14,60,100,0.40)",
+    "rgba(20,90,140,0.35)",
+    "rgba(16,50,110,0.38)",
   ];
 
   // Subtle parallax on the clash line based on scroll
@@ -159,7 +159,7 @@ export function WaterOverlayDual() {
         className="absolute inset-0"
         style={{
           clipPath: LIGHT_CLIP,
-          background: "linear-gradient(170deg, #8aaec4 0%, #9ab8cc 30%, #a2c0d0 60%, #b0ccd8 100%)",
+          background: "linear-gradient(170deg, #c8d8e4 0%, #d4e2ec 30%, #dce8f0 60%, #e4eef4 100%)",
         }}
       />
 
@@ -433,21 +433,21 @@ export function WaterOverlayDual() {
         <div
           className="absolute inset-0"
           style={{
-            background: "linear-gradient(170deg, rgba(130,170,196,0.3) 0%, rgba(118,160,188,0.2) 35%, rgba(106,150,180,0.15) 70%, rgba(94,140,172,0.1) 100%)",
+            background: "linear-gradient(170deg, rgba(80,130,170,0.18) 0%, rgba(70,120,160,0.12) 35%, rgba(60,110,150,0.08) 70%, rgba(50,100,140,0.05) 100%)",
           }}
         />
 
         {/* Caustics — light variant */}
-        <div className="absolute inset-0 overflow-hidden" style={{ opacity: 0.55 }}>
+        <div className="absolute inset-0 overflow-hidden" style={{ opacity: 0.40 }}>
           <div
             className="absolute inset-0 animate-caustic-1"
             style={{
               backgroundImage: `
-                radial-gradient(ellipse 220px 155px at 12% 18%, rgba(56,200,232,0.24) 0%, transparent 70%),
-                radial-gradient(ellipse 180px 225px at 66% 12%, rgba(38,180,220,0.20) 0%, transparent 70%),
-                radial-gradient(ellipse 165px 195px at 36% 60%, rgba(56,200,232,0.22) 0%, transparent 70%),
-                radial-gradient(ellipse 235px 140px at 80% 46%, rgba(38,190,230,0.19) 0%, transparent 70%),
-                radial-gradient(ellipse 155px 210px at 6% 74%, rgba(56,200,232,0.18) 0%, transparent 70%)
+                radial-gradient(ellipse 220px 155px at 12% 18%, rgba(30,120,180,0.22) 0%, transparent 70%),
+                radial-gradient(ellipse 180px 225px at 66% 12%, rgba(20,100,160,0.18) 0%, transparent 70%),
+                radial-gradient(ellipse 165px 195px at 36% 60%, rgba(30,120,180,0.20) 0%, transparent 70%),
+                radial-gradient(ellipse 235px 140px at 80% 46%, rgba(20,100,160,0.17) 0%, transparent 70%),
+                radial-gradient(ellipse 155px 210px at 6% 74%, rgba(30,120,180,0.16) 0%, transparent 70%)
               `,
             }}
           />
@@ -455,10 +455,10 @@ export function WaterOverlayDual() {
             className="absolute inset-0 animate-caustic-2"
             style={{
               backgroundImage: `
-                radial-gradient(ellipse 195px 160px at 26% 16%, rgba(26,120,136,0.22) 0%, transparent 70%),
-                radial-gradient(ellipse 155px 215px at 70% 38%, rgba(26,140,160,0.20) 0%, transparent 70%),
-                radial-gradient(ellipse 230px 145px at 12% 54%, rgba(26,120,136,0.18) 0%, transparent 70%),
-                radial-gradient(ellipse 165px 185px at 56% 70%, rgba(26,140,160,0.21) 0%, transparent 70%)
+                radial-gradient(ellipse 195px 160px at 26% 16%, rgba(20,80,120,0.20) 0%, transparent 70%),
+                radial-gradient(ellipse 155px 215px at 70% 38%, rgba(20,90,130,0.18) 0%, transparent 70%),
+                radial-gradient(ellipse 230px 145px at 12% 54%, rgba(20,80,120,0.16) 0%, transparent 70%),
+                radial-gradient(ellipse 165px 185px at 56% 70%, rgba(20,90,130,0.19) 0%, transparent 70%)
               `,
             }}
           />
@@ -466,16 +466,16 @@ export function WaterOverlayDual() {
             className="absolute inset-0 animate-caustic-3"
             style={{
               backgroundImage: `
-                radial-gradient(ellipse 265px 180px at 18% 42%, rgba(26,80,160,0.12) 0%, transparent 70%),
-                radial-gradient(ellipse 175px 260px at 74% 22%, rgba(30,90,180,0.10) 0%, transparent 70%),
-                radial-gradient(ellipse 220px 160px at 48% 72%, rgba(26,80,160,0.11) 0%, transparent 70%)
+                radial-gradient(ellipse 265px 180px at 18% 42%, rgba(20,60,120,0.14) 0%, transparent 70%),
+                radial-gradient(ellipse 175px 260px at 74% 22%, rgba(24,70,140,0.12) 0%, transparent 70%),
+                radial-gradient(ellipse 220px 160px at 48% 72%, rgba(20,60,120,0.13) 0%, transparent 70%)
               `,
             }}
           />
         </div>
 
         {/* Light ripples */}
-        <div className="absolute inset-0 overflow-hidden" style={{ opacity: 0.45 }}>
+        <div className="absolute inset-0 overflow-hidden" style={{ opacity: 0.30 }}>
           {ripples.map((r) => (
             <div
               key={`light-ripple-${r.id}`}
@@ -485,7 +485,7 @@ export function WaterOverlayDual() {
                 top: `${r.top}%`,
                 width: 0,
                 height: 0,
-                border: "1px solid rgba(26,120,136,0.30)",
+                border: "1px solid rgba(20,80,140,0.22)",
                 animation: `p3r-ripple ${r.duration}s ${r.delay}s ease-out infinite`,
                 transform: "translate(-50%, -50%)",
               }}
@@ -494,7 +494,7 @@ export function WaterOverlayDual() {
         </div>
 
         {/* Light flare streaks */}
-        <div className="absolute inset-0 overflow-hidden" style={{ opacity: 0.5 }}>
+        <div className="absolute inset-0 overflow-hidden" style={{ opacity: 0.35 }}>
           {flares.map((f) => (
             <div
               key={`light-flare-${f.id}`}
@@ -504,7 +504,7 @@ export function WaterOverlayDual() {
                 top: `${f.top}%`,
                 width: f.width,
                 height: 1,
-                background: "linear-gradient(90deg, transparent, rgba(26,120,136,0.25), rgba(255,255,255,0.45), rgba(26,120,136,0.25), transparent)",
+                background: "linear-gradient(90deg, transparent, rgba(20,80,140,0.20), rgba(255,255,255,0.55), rgba(20,80,140,0.20), transparent)",
                 transform: `rotate(${f.angle}deg)`,
                 animation: `flare-pulse ${f.duration}s ${f.delay}s ease-in-out infinite`,
                 filter: "blur(0.5px)",
@@ -514,7 +514,7 @@ export function WaterOverlayDual() {
         </div>
 
         {/* Light confetti */}
-        <div className="absolute inset-0 overflow-hidden" style={{ opacity: 0.75 }}>
+        <div className="absolute inset-0 overflow-hidden" style={{ opacity: 0.55 }}>
           {confetti.map((c) => (
             <div
               key={`light-confetti-${c.id}`}
@@ -536,7 +536,7 @@ export function WaterOverlayDual() {
         </div>
 
         {/* Light bubbles */}
-        <div className="absolute inset-0 overflow-hidden" style={{ opacity: 0.70 }}>
+        <div className="absolute inset-0 overflow-hidden" style={{ opacity: 0.45 }}>
           {bubbles.map((b) => (
             <div
               key={`light-bubble-${b.id}`}
@@ -547,8 +547,8 @@ export function WaterOverlayDual() {
                 width: b.size,
                 height: b.size,
                 opacity: b.opacity,
-                background: "radial-gradient(circle at 30% 30%, rgba(20,100,140,0.65), rgba(14,70,100,0.35))",
-                border: "0.5px solid rgba(14,80,120,0.50)",
+                background: "radial-gradient(circle at 30% 30%, rgba(20,80,130,0.45), rgba(14,60,100,0.25))",
+                border: "0.5px solid rgba(14,70,110,0.35)",
                 animation: `bubble-rise ${b.duration}s ${b.delay}s linear infinite`,
               }}
             />
@@ -556,7 +556,7 @@ export function WaterOverlayDual() {
         </div>
 
         {/* Light particles */}
-        <div className="absolute inset-0 overflow-hidden" style={{ opacity: 0.60 }}>
+        <div className="absolute inset-0 overflow-hidden" style={{ opacity: 0.40 }}>
           {particles.map((p) => (
             <div
               key={`light-particle-${p.id}`}
@@ -567,8 +567,8 @@ export function WaterOverlayDual() {
                 width: p.size,
                 height: p.size,
                 opacity: p.opacity,
-                background: `radial-gradient(circle at 30% 30%, hsla(${p.hue}, ${p.saturation}%, 55%, 0.55), hsla(${p.hue}, ${p.saturation}%, 40%, 0.22))`,
-                boxShadow: `0 0 ${p.size * 3}px hsla(${p.hue}, ${p.saturation}%, 50%, 0.32)`,
+                background: `radial-gradient(circle at 30% 30%, hsla(${p.hue + 10}, ${p.saturation - 10}%, 42%, 0.45), hsla(${p.hue + 10}, ${p.saturation - 10}%, 32%, 0.18))`,
+                boxShadow: `0 0 ${p.size * 3}px hsla(${p.hue + 10}, ${p.saturation - 10}%, 38%, 0.22)`,
                 animation: `particle-rise ${p.duration}s ${p.delay}s linear infinite`,
               }}
             />

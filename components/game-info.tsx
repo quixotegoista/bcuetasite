@@ -36,7 +36,7 @@ export function GameInfo() {
         <div className="grid gap-10 sm:grid-cols-2">
           {GAME_INFO.features.map((f, i) => (
             <GlassShard key={f.title} shape={SHAPES[i % SHAPES.length].shape} delay={i * 0.1} rotate={SHAPES[i % SHAPES.length].rot}>
-              <div className="flex flex-col gap-4 px-10 py-11 sm:px-14 sm:py-13">
+              <div className="flex flex-col items-center gap-4 px-10 py-11 text-center sm:px-14 sm:py-13">
                 <h3 className="font-display text-xl font-semibold tracking-tight text-text-primary sm:text-2xl">
                   {f.title}
                 </h3>

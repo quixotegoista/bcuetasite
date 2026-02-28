@@ -164,50 +164,115 @@ export function WaterOverlayDual() {
       />
 
       {/* ==========================================
-          CLASH LINE — diagonal glow
+          CLASH ZONE — organic SVG wave transition
           ========================================== */}
+
+      {/* Soft gradient bleed: dark fades down */}
       <div
-        className="absolute inset-0 z-[5]"
+        className="absolute inset-x-0 z-[3]"
         style={{
-          clipPath: `polygon(0 ${CLASH_TOP - 1 + clashShift}%, 100% ${CLASH_BOTTOM - 3 + clashShift}%, 100% ${CLASH_BOTTOM - 1 + clashShift}%, 0 ${CLASH_TOP + 1 + clashShift}%)`,
+          top: "28%",
+          height: "16%",
+          background: "linear-gradient(to bottom, #020810 0%, rgba(2,8,16,0.85) 20%, rgba(5,13,26,0.50) 45%, rgba(7,20,36,0.20) 70%, transparent 100%)",
+          pointerEvents: "none",
         }}
-      >
-        {/* Primary glow */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background: "linear-gradient(170deg, rgba(56,200,232,0.60) 0%, rgba(56,200,232,0.80) 50%, rgba(56,200,232,0.60) 100%)",
-            filter: "blur(3px)",
-          }}
-        />
-        {/* Bright center line */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background: "linear-gradient(170deg, rgba(120,230,255,0.40) 20%, rgba(200,250,255,0.70) 50%, rgba(120,230,255,0.40) 80%)",
-            filter: "blur(1px)",
-          }}
-        />
+      />
+
+      {/* Soft gradient bleed: light fades up */}
+      <div
+        className="absolute inset-x-0 z-[3]"
+        style={{
+          top: "34%",
+          height: "16%",
+          background: "linear-gradient(to top, #d4e2ec 0%, rgba(212,226,236,0.80) 20%, rgba(220,232,240,0.45) 45%, rgba(228,238,244,0.15) 70%, transparent 100%)",
+          pointerEvents: "none",
+        }}
+      />
+
+      {/* SVG organic wave shape — the actual irregular boundary */}
+      <div className="absolute inset-0 z-[4]" style={{ pointerEvents: "none" }}>
+        <svg
+          className="absolute inset-0 h-full w-full"
+          viewBox="0 0 1440 900"
+          preserveAspectRatio="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            {/* Soft feathered glow filter */}
+            <filter id="clash-glow" x="-10%" y="-20%" width="120%" height="140%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="6" />
+            </filter>
+            <filter id="clash-glow-tight" x="-5%" y="-15%" width="110%" height="130%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="2.5" />
+            </filter>
+            {/* Animated gradient for the glow line */}
+            <linearGradient id="clash-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="rgba(56,200,232,0.0)" />
+              <stop offset="15%" stopColor="rgba(56,200,232,0.35)" />
+              <stop offset="35%" stopColor="rgba(120,230,255,0.50)" />
+              <stop offset="50%" stopColor="rgba(200,250,255,0.60)" />
+              <stop offset="65%" stopColor="rgba(120,230,255,0.50)" />
+              <stop offset="85%" stopColor="rgba(56,200,232,0.35)" />
+              <stop offset="100%" stopColor="rgba(56,200,232,0.0)" />
+            </linearGradient>
+          </defs>
+
+          {/* Wide soft outer glow */}
+          <path
+            d="M0,340 C120,310 200,355 360,330 C520,305 580,360 720,345 C860,330 940,370 1080,350 C1220,330 1320,365 1440,345"
+            fill="none"
+            stroke="rgba(56,200,232,0.12)"
+            strokeWidth="40"
+            filter="url(#clash-glow)"
+          />
+
+          {/* Medium glow halo */}
+          <path
+            d="M0,340 C120,310 200,355 360,330 C520,305 580,360 720,345 C860,330 940,370 1080,350 C1220,330 1320,365 1440,345"
+            fill="none"
+            stroke="rgba(56,200,232,0.22)"
+            strokeWidth="12"
+            filter="url(#clash-glow-tight)"
+          />
+
+          {/* Core bright line */}
+          <path
+            d="M0,340 C120,310 200,355 360,330 C520,305 580,360 720,345 C860,330 940,370 1080,350 C1220,330 1320,365 1440,345"
+            fill="none"
+            stroke="url(#clash-gradient)"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+
+          {/* Secondary shimmer line (slightly offset) */}
+          <path
+            d="M0,342 C130,315 210,358 370,334 C530,310 590,364 730,349 C870,334 950,373 1090,354 C1230,335 1330,368 1440,348"
+            fill="none"
+            stroke="rgba(200,250,255,0.15)"
+            strokeWidth="1"
+            filter="url(#clash-glow-tight)"
+          />
+        </svg>
       </div>
 
-      {/* Outer glow above clash */}
-      <div
-        className="absolute inset-0 z-[4]"
-        style={{
-          clipPath: `polygon(0 ${CLASH_TOP - 4 + clashShift}%, 100% ${CLASH_BOTTOM - 6 + clashShift}%, 100% ${CLASH_BOTTOM - 2 + clashShift}%, 0 ${CLASH_TOP + clashShift}%)`,
-          background: "linear-gradient(170deg, rgba(56,200,232,0.15), rgba(56,200,232,0.25), rgba(56,200,232,0.15))",
-          filter: "blur(8px)",
-        }}
-      />
-      {/* Outer glow below clash */}
-      <div
-        className="absolute inset-0 z-[4]"
-        style={{
-          clipPath: `polygon(0 ${CLASH_TOP + clashShift}%, 100% ${CLASH_BOTTOM - 2 + clashShift}%, 100% ${CLASH_BOTTOM + 2 + clashShift}%, 0 ${CLASH_TOP + 4 + clashShift}%)`,
-          background: "linear-gradient(170deg, rgba(56,200,232,0.15), rgba(56,200,232,0.25), rgba(56,200,232,0.15))",
-          filter: "blur(8px)",
-        }}
-      />
+      {/* Small bright accent dots along the wave */}
+      <div className="absolute inset-0 z-[5]" style={{ pointerEvents: "none" }}>
+        {[18, 32, 50, 68, 85].map((pct, i) => (
+          <div
+            key={`clash-dot-${i}`}
+            className="absolute rounded-full"
+            style={{
+              left: `${pct}%`,
+              top: `${37 + Math.sin(pct * 0.08) * 2 + clashShift}%`,
+              width: 4 + (i % 2) * 2,
+              height: 4 + (i % 2) * 2,
+              background: "rgba(200,250,255,0.55)",
+              boxShadow: "0 0 8px rgba(56,200,232,0.50), 0 0 20px rgba(56,200,232,0.25)",
+              animation: `flare-pulse ${3 + i * 0.7}s ${i * 1.2}s ease-in-out infinite`,
+            }}
+          />
+        ))}
+      </div>
 
       {/* ==========================================
           DARK ZONE EFFECTS (clipped to top)

@@ -26,9 +26,9 @@ function seededRandom(seed: number) {
   };
 }
 
-// The diagonal split: lower and more tilted — left edge at 48%, right edge at 68%
-const DARK_CLIP = "polygon(0 0, 100% 0, 100% 68%, 0 48%)";
-const LIGHT_CLIP = "polygon(0 48%, 100% 68%, 100% 100%, 0 100%)";
+// The diagonal split: inverted — higher on right, lower on left
+const DARK_CLIP = "polygon(0 0, 100% 0, 100% 48%, 0 68%)";
+const LIGHT_CLIP = "polygon(0 68%, 100% 48%, 100% 100%, 0 100%)";
 
 // Slightly expanded clips for the clash glow zone
 const CLASH_TOP = 47;
@@ -175,8 +175,8 @@ export function WaterOverlayDual() {
           height: "18%",
           background: "linear-gradient(to bottom, #020810 0%, rgba(2,8,16,0.85) 20%, rgba(5,13,26,0.50) 45%, rgba(7,20,36,0.20) 70%, transparent 100%)",
           pointerEvents: "none",
-          transform: "skewY(6deg)",
-          transformOrigin: "left center",
+          transform: "skewY(-6deg)",
+          transformOrigin: "right center",
         }}
       />
 
@@ -188,8 +188,8 @@ export function WaterOverlayDual() {
           height: "18%",
           background: "linear-gradient(to top, #d4e2ec 0%, rgba(212,226,236,0.80) 20%, rgba(220,232,240,0.45) 45%, rgba(228,238,244,0.15) 70%, transparent 100%)",
           pointerEvents: "none",
-          transform: "skewY(6deg)",
-          transformOrigin: "left center",
+          transform: "skewY(-6deg)",
+          transformOrigin: "right center",
         }}
       />
 
@@ -223,7 +223,7 @@ export function WaterOverlayDual() {
 
           {/* Wide soft outer glow */}
           <path
-            d="M0,460 C100,448 220,478 360,470 C500,462 600,510 720,505 C840,500 960,545 1080,540 C1200,535 1340,575 1440,570"
+            d="M0,570 C100,558 220,538 360,530 C500,522 600,495 720,490 C840,485 960,462 1080,455 C1200,448 1340,435 1440,430"
             fill="none"
             stroke="rgba(56,200,232,0.12)"
             strokeWidth="40"
@@ -232,7 +232,7 @@ export function WaterOverlayDual() {
 
           {/* Medium glow halo */}
           <path
-            d="M0,460 C100,448 220,478 360,470 C500,462 600,510 720,505 C840,500 960,545 1080,540 C1200,535 1340,575 1440,570"
+            d="M0,570 C100,558 220,538 360,530 C500,522 600,495 720,490 C840,485 960,462 1080,455 C1200,448 1340,435 1440,430"
             fill="none"
             stroke="rgba(56,200,232,0.22)"
             strokeWidth="12"
@@ -241,7 +241,7 @@ export function WaterOverlayDual() {
 
           {/* Core bright line */}
           <path
-            d="M0,460 C100,448 220,478 360,470 C500,462 600,510 720,505 C840,500 960,545 1080,540 C1200,535 1340,575 1440,570"
+            d="M0,570 C100,558 220,538 360,530 C500,522 600,495 720,490 C840,485 960,462 1080,455 C1200,448 1340,435 1440,430"
             fill="none"
             stroke="url(#clash-gradient)"
             strokeWidth="2.5"
@@ -250,7 +250,7 @@ export function WaterOverlayDual() {
 
           {/* Secondary shimmer line (slightly offset) */}
           <path
-            d="M0,463 C110,452 230,482 370,474 C510,466 610,514 730,509 C850,504 970,548 1090,544 C1210,540 1350,578 1440,573"
+            d="M0,573 C110,560 230,542 370,534 C510,526 610,498 730,493 C850,488 970,465 1090,458 C1210,451 1350,438 1440,433"
             fill="none"
             stroke="rgba(200,250,255,0.15)"
             strokeWidth="1"
@@ -267,7 +267,7 @@ export function WaterOverlayDual() {
             className="absolute rounded-full"
             style={{
               left: `${pct}%`,
-              top: `${51 + pct * 0.14 + Math.sin(pct * 0.1) * 1.5 + clashShift}%`,
+              top: `${63 - pct * 0.16 + Math.sin(pct * 0.1) * 1.5 + clashShift}%`,
               width: 4 + (i % 2) * 2,
               height: 4 + (i % 2) * 2,
               background: "rgba(200,250,255,0.55)",
@@ -541,6 +541,37 @@ export function WaterOverlayDual() {
               `,
             }}
           />
+          {/* P3R caustic flicker — light variant */}
+          <div
+            className="absolute inset-0"
+            style={{
+              animation: "caustic-flicker 3.2s steps(5) infinite",
+              backgroundImage: `
+                radial-gradient(ellipse 110px 90px at 28% 35%, rgba(20,90,150,0.18) 0%, transparent 60%),
+                radial-gradient(ellipse 90px 110px at 65% 60%, rgba(15,80,130,0.16) 0%, transparent 60%),
+                radial-gradient(ellipse 100px 80px at 82% 25%, rgba(20,90,150,0.14) 0%, transparent 60%),
+                radial-gradient(ellipse 80px 100px at 40% 78%, rgba(15,80,130,0.15) 0%, transparent 60%)
+              `,
+            }}
+          />
+        </div>
+
+        {/* Wave distortion — light variant (P3R scan effect) */}
+        <div className="absolute inset-0" style={{ opacity: 0.08 }}>
+          <div
+            className="absolute inset-0"
+            style={{
+              animation: "p3r-wave-distortion 6s ease-in-out infinite",
+              background: "repeating-linear-gradient(0deg, transparent, transparent 35px, rgba(20,80,140,0.035) 35px, rgba(20,80,140,0.035) 37px)",
+            }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              animation: "p3r-wave-distortion-2 8s ease-in-out infinite",
+              background: "repeating-linear-gradient(90deg, transparent, transparent 50px, rgba(20,90,130,0.025) 50px, rgba(20,90,130,0.025) 52px)",
+            }}
+          />
         </div>
 
         {/* Light ripples */}
@@ -644,7 +675,19 @@ export function WaterOverlayDual() {
           ))}
         </div>
 
-        {/* Scan lines */}
+        {/* Gradient depth — light */}
+        <div className="absolute inset-0" style={{ opacity: 0.22 }}>
+          <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(20,80,140,0.08) 0%, rgba(30,100,160,0.04) 30%, transparent 60%)" }} />
+          <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, transparent 50%, rgba(20,70,130,0.06) 80%, rgba(16,60,110,0.12) 100%)" }} />
+        </div>
+
+        {/* P3R light zone color grading */}
+        <div className="absolute inset-0" style={{ opacity: 0.10 }}>
+          <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(20,90,140,0.10) 0%, rgba(20,90,140,0.05) 40%, transparent 70%)" }} />
+          <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, transparent 40%, rgba(16,60,110,0.08) 70%, rgba(12,50,90,0.14) 100%)" }} />
+        </div>
+
+        {/* Scan lines — light */}
         <div
           className="absolute inset-0"
           style={{

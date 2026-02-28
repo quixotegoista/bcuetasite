@@ -100,6 +100,14 @@
   100% { opacity: 0.4; transform: translate(0, 0) scale(1); }
 }
 
+@keyframes flare-pulse {
+  0%, 100% { opacity: 0; transform: rotate(var(--tw-rotate, 0deg)) scaleX(0.3); }
+  15%      { opacity: 1; }
+  40%      { opacity: 0.6; transform: rotate(var(--tw-rotate, 0deg)) scaleX(1.1); }
+  70%      { opacity: 0.3; transform: rotate(var(--tw-rotate, 0deg)) scaleX(0.8); }
+  85%      { opacity: 0; }
+}
+
 @keyframes p3r-ripple {
   0%   { width: 0; height: 0; opacity: 0.6; border-color: rgba(56,200,232,0.18); }
   50%  { opacity: 0.3; border-color: rgba(26,120,136,0.10); }

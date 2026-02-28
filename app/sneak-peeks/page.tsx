@@ -3,7 +3,7 @@ import path from "path";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { SneakPeekGallery, type SneakPeekData } from "@/components/sneak-peek-gallery";
-import { WaterOverlaySection } from "@/components/water-overlay-section";
+import { WaterOverlayDual } from "@/components/water-overlay-dual";
 import { SNEAK_PEEKS_PAGE, META } from "@/content";
 
 export const metadata: Metadata = {
@@ -38,21 +38,17 @@ export default async function SneakPeeksPage({ searchParams }: PageProps) {
   const peeks = getSneakPeeks();
 
   return (
-    <main className="relative min-h-screen">
+    <main className="relative min-h-screen overflow-hidden">
 
-      {/* ══════════════════════════════════════════════
-          ZONA ESCURA — header, titulo, voltar
-          Fundo azul profundo P3R + efeitos escuros
-         ══════════════════════════════════════════════ */}
-      <section
-        className="relative overflow-hidden pb-32 pt-20 px-6"
-        style={{
-          background: "linear-gradient(170deg, #020810 0%, #050d1a 40%, #071424 100%)",
-        }}
-      >
-        <WaterOverlaySection variant="dark" />
+      {/* Full-page dual overlay: dark top, light bottom, diagonal clash */}
+      <WaterOverlayDual />
 
-        <div className="relative z-10 mb-16">
+      {/* =======================================
+          DARK ZONE — header, titulo, navegacao
+          ======================================= */}
+      <section className="relative z-10 px-6 pb-48 pt-20">
+        {/* Voltar */}
+        <div className="mb-16">
           <Link
             href="/"
             className="flex w-fit items-center gap-2 text-sm text-text-muted transition-colors hover:text-text-secondary"
@@ -64,7 +60,8 @@ export default async function SneakPeeksPage({ searchParams }: PageProps) {
           </Link>
         </div>
 
-        <div className="relative z-10 mx-auto max-w-5xl">
+        {/* Titulo */}
+        <div className="mx-auto max-w-5xl">
           <div className="mb-8 flex items-center gap-6">
             <svg
               className="h-4 w-4 shrink-0 text-text-muted"
@@ -89,45 +86,18 @@ export default async function SneakPeeksPage({ searchParams }: PageProps) {
             </p>
           )}
         </div>
-
-        {/* Borda diagonal inferior — cria o "choque" entre as zonas */}
-        <div
-          className="absolute bottom-0 left-0 right-0 h-24 z-[1]"
-          style={{
-            background: "linear-gradient(170deg, #9ab8cc 0%, #a8c4d4 100%)",
-            clipPath: "polygon(0 60%, 100% 0%, 100% 100%, 0 100%)",
-          }}
-        />
-        {/* Linha de impacto cyan no ponto de choque */}
-        <div
-          className="absolute bottom-[52px] left-0 right-0 h-px z-[2]"
-          style={{
-            background: "linear-gradient(90deg, transparent 5%, rgba(56,200,232,0.50) 30%, rgba(56,200,232,0.70) 50%, rgba(56,200,232,0.50) 70%, transparent 95%)",
-            transform: "rotate(-2.2deg)",
-            filter: "blur(0.5px)",
-            boxShadow: "0 0 12px 2px rgba(56,200,232,0.25), 0 0 30px 4px rgba(56,200,232,0.10)",
-          }}
-        />
       </section>
 
-      {/* ══════════════════════════════════════════════
-          ZONA CLARA — galeria
-          Fundo azul claro + efeitos claros
-         ══════════════════════════════════════════════ */}
-      <section
-        className="relative overflow-hidden px-6 pb-20 pt-8"
-        style={{
-          background: "linear-gradient(170deg, #9ab8cc 0%, #a2c0d0 30%, #b0ccd8 70%, #a8c6d4 100%)",
-        }}
-      >
-        <WaterOverlaySection variant="light" />
-
-        <div className="relative z-10 mx-auto max-w-5xl">
+      {/* =======================================
+          LIGHT ZONE — galeria de sneak peeks
+          ======================================= */}
+      <section className="relative z-10 px-6 pb-20 pt-8">
+        <div className="mx-auto max-w-5xl">
           <SneakPeekGallery peeks={peeks} initialSlug={initialSlug ?? null} />
         </div>
 
-        {/* Rodape sutil da zona clara */}
-        <div className="relative z-10 mt-16 flex justify-center">
+        {/* Rodape sutil */}
+        <div className="mt-16 flex justify-center">
           <div
             className="h-px w-48"
             style={{ background: "linear-gradient(to right, transparent, rgba(26,120,136,0.30), transparent)" }}

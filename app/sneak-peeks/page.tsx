@@ -3,7 +3,7 @@ import path from "path";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { SneakPeekGallery, type SneakPeekData } from "@/components/sneak-peek-gallery";
-import { WaterOverlayLight } from "@/components/water-overlay-light";
+import { WaterOverlay } from "@/components/water-overlay";
 import { SNEAK_PEEKS_PAGE, META } from "@/content";
 
 export const metadata: Metadata = {
@@ -38,17 +38,16 @@ export default async function SneakPeeksPage({ searchParams }: PageProps) {
   const peeks = getSneakPeeks();
 
   return (
-    <main className="relative min-h-screen px-6 py-20" style={{ background: "#9ab8cc" }}>
+    <main className="relative min-h-screen px-6 py-20 bg-bg">
 
-      {/* Overlay animado fundo claro */}
-      <WaterOverlayLight />
+      {/* Overlay animado fundo escuro — mesma do site principal */}
+      <WaterOverlay />
 
       {/* Voltar */}
       <div className="relative z-10 mb-16">
         <Link
           href="/"
-          className="flex w-fit items-center gap-2 text-sm transition-colors"
-          style={{ color: "rgba(26,80,120,0.55)" }}
+          className="flex w-fit items-center gap-2 text-sm text-text-muted transition-colors hover:text-text-secondary"
         >
           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -61,8 +60,7 @@ export default async function SneakPeeksPage({ searchParams }: PageProps) {
       <div className="relative z-10 mx-auto mb-16 max-w-5xl">
         <div className="mb-20 flex items-center gap-6">
           <svg
-            className="h-4 w-4 shrink-0"
-            style={{ color: "rgba(26,100,140,0.55)" }}
+            className="h-4 w-4 shrink-0 text-text-muted"
             fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}
           >
             <path strokeLinecap="round" strokeLinejoin="round"
@@ -70,19 +68,18 @@ export default async function SneakPeeksPage({ searchParams }: PageProps) {
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
           <h1
-            className="font-display italic text-3xl tracking-tight sm:text-4xl"
-            style={{ color: "rgba(10,40,80,0.85)" }}
+            className="font-display italic text-3xl tracking-tight text-text-primary sm:text-4xl"
           >
             {SNEAK_PEEKS_PAGE.title}
           </h1>
           <div
             className="flex-1 h-px"
-            style={{ background: "linear-gradient(to right, rgba(26,120,136,0.35), transparent)" }}
+            style={{ background: "linear-gradient(to right, rgba(56,200,232,0.22), transparent)" }}
           />
         </div>
 
         {peeks.length > 0 && (
-          <p className="mb-12 text-sm" style={{ color: "rgba(26,80,120,0.55)" }}>
+          <p className="mb-12 text-sm text-text-secondary">
             {SNEAK_PEEKS_PAGE.subtitle}
           </p>
         )}

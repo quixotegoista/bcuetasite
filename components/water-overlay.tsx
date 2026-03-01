@@ -27,13 +27,13 @@ function seededRandom(seed: number) {
 
 // ── Pre-generated element data ──────────────────────────────────────────
 const rngB = seededRandom(42);
-const ALL_BUBBLES = Array.from({ length: 24 }, (_, i) => ({
+const ALL_BUBBLES = Array.from({ length: 32 }, (_, i) => ({
   id: i,
   left: 2 + rngB() * 96,
-  size: 5 + rngB() * 15,
-  delay: rngB() * 25,
-  duration: 40 + rngB() * 50,
-  opacity: 0.35 + rngB() * 0.45,
+  size: 4 + rngB() * 14,
+  delay: rngB() * 20,
+  duration: 38 + rngB() * 48,
+  opacity: 0.30 + rngB() * 0.45,
 }));
 
 const rngP = seededRandom(137);
@@ -52,10 +52,9 @@ const rngC = seededRandom(256);
 const ALL_CONFETTI = Array.from({ length: 18 }, (_, i) => ({
   id: i,
   left: 5 + rngC() * 88,
-  // Each confetti spawns at a different height along the page (20%-100% from bottom)
-  // This means some are already visible mid-page when you load
-  startPct: 20 + rngC() * 80,      // percentage from bottom (20 = near bottom, 100 = near top but not hero)
-  size: 12 + rngC() * 28,
+  // Spawn between bottom (0%) and middle (55%) of page -- never near the top/title
+  startPct: rngC() * 55,
+  size: 6 + rngC() * 14,            // smaller: 6-20px
   rotation: rngC() * 360,
   duration: 55 + rngC() * 65,
   delay: rngC() * 8,
@@ -131,7 +130,7 @@ export function WaterOverlay() {
     };
   }, []);
 
-  const BUBBLES   = isMobile ? ALL_BUBBLES.slice(0, 12)   : ALL_BUBBLES;
+  const BUBBLES   = isMobile ? ALL_BUBBLES.slice(0, 16)   : ALL_BUBBLES;
   const PARTICLES = isMobile ? ALL_PARTICLES.slice(0, 10)  : ALL_PARTICLES;
   const CONFETTI  = isMobile ? ALL_CONFETTI.slice(0, 6)    : ALL_CONFETTI;
   const RIPPLES   = isMobile ? ALL_RIPPLES.slice(0, 1)     : ALL_RIPPLES;

@@ -163,32 +163,36 @@
     transform: rotate(var(--start-rotation, 0deg)) translateY(0) translateX(0);
     opacity: 0;
   }
-  2% {
+  5% {
+    opacity: 0.4;
+    transform: rotate(calc(var(--start-rotation, 0deg) + 1deg)) translateY(calc(var(--rise) * 0.05)) translateX(1px);
+  }
+  10% {
+    opacity: 0.65;
+    transform: rotate(calc(var(--start-rotation, 0deg) + 3deg)) translateY(calc(var(--rise) * 0.10)) translateX(2px);
+  }
+  25% {
+    transform: rotate(calc(var(--start-rotation, 0deg) + 7deg)) translateY(calc(var(--rise) * 0.25)) translateX(4px);
     opacity: 0.7;
-    transform: rotate(calc(var(--start-rotation, 0deg) + 1deg)) translateY(calc(var(--rise) * 0.02)) translateX(1px);
   }
-  15% {
-    transform: rotate(calc(var(--start-rotation, 0deg) + 5deg)) translateY(calc(var(--rise) * 0.15)) translateX(4px);
-    opacity: 0.75;
-  }
-  30% {
-    transform: rotate(calc(var(--start-rotation, 0deg) + 11deg)) translateY(calc(var(--rise) * 0.30)) translateX(-3px);
-    opacity: 0.7;
-  }
-  50% {
-    transform: rotate(calc(var(--start-rotation, 0deg) + 18deg)) translateY(calc(var(--rise) * 0.50)) translateX(5px);
+  40% {
+    transform: rotate(calc(var(--start-rotation, 0deg) + 12deg)) translateY(calc(var(--rise) * 0.40)) translateX(-3px);
     opacity: 0.65;
   }
-  70% {
-    transform: rotate(calc(var(--start-rotation, 0deg) + 26deg)) translateY(calc(var(--rise) * 0.70)) translateX(-3px);
-    opacity: 0.55;
+  60% {
+    transform: rotate(calc(var(--start-rotation, 0deg) + 18deg)) translateY(calc(var(--rise) * 0.60)) translateX(4px);
+    opacity: 0.6;
   }
-  90% {
-    transform: rotate(calc(var(--start-rotation, 0deg) + 34deg)) translateY(calc(var(--rise) * 0.90)) translateX(2px);
-    opacity: 0.25;
+  80% {
+    transform: rotate(calc(var(--start-rotation, 0deg) + 25deg)) translateY(calc(var(--rise) * 0.80)) translateX(-2px);
+    opacity: 0.4;
+  }
+  92% {
+    transform: rotate(calc(var(--start-rotation, 0deg) + 32deg)) translateY(calc(var(--rise) * 0.92)) translateX(1px);
+    opacity: 0.15;
   }
   100% {
-    transform: rotate(calc(var(--start-rotation, 0deg) + 38deg)) translateY(var(--rise)) translateX(0);
+    transform: rotate(calc(var(--start-rotation, 0deg) + 36deg)) translateY(var(--rise)) translateX(0);
     opacity: 0;
   }
 }

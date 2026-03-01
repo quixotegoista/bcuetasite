@@ -9,7 +9,7 @@
   --color-border-glass-hover: rgba(60, 170, 240, 0.24);
   --color-text-primary: #c4dcea;
   --color-text-secondary: #3a80b8;
-  --color-text-muted: #1a3048;
+  --color-text-muted: #2d5a7a;
   --color-accent: #28a0d8;
   --color-accent-bright: #1488c0;
   /* P3R extended palette */
@@ -109,25 +109,110 @@
   }
 }
 
+/* ── Full-page rise: uses per-element --rise (= negative doc height) ── */
+@keyframes bubble-rise-full {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.5);
+    opacity: 0;
+  }
+  3% {
+    opacity: 0.8;
+    transform: translateY(calc(var(--rise) * 0.03)) translateX(3px) scale(0.8);
+  }
+  50% {
+    transform: translateY(calc(var(--rise) * 0.5)) translateX(-8px) scale(1);
+    opacity: 0.7;
+  }
+  90% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(var(--rise)) translateX(6px) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes particle-rise-full {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.3);
+    opacity: 0;
+  }
+  4% {
+    opacity: 0.9;
+    transform: translateY(calc(var(--rise) * 0.04)) translateX(4px) scale(0.7);
+  }
+  25% {
+    transform: translateY(calc(var(--rise) * 0.25)) translateX(-8px) scale(1);
+  }
+  50% {
+    transform: translateY(calc(var(--rise) * 0.5)) translateX(6px) scale(1.1);
+    opacity: 0.7;
+  }
+  75% {
+    transform: translateY(calc(var(--rise) * 0.75)) translateX(-4px) scale(0.9);
+    opacity: 0.4;
+  }
+  100% {
+    transform: translateY(var(--rise)) translateX(10px) scale(0.6);
+    opacity: 0;
+  }
+}
+
+@keyframes confetti-rise-full {
+  0% {
+    transform: rotate(var(--start-rotation, 0deg)) translateY(0) translateX(0);
+    opacity: 0;
+  }
+  5% {
+    opacity: 0.4;
+    transform: rotate(calc(var(--start-rotation, 0deg) + 1deg)) translateY(calc(var(--rise) * 0.05)) translateX(1px);
+  }
+  10% {
+    opacity: 0.65;
+    transform: rotate(calc(var(--start-rotation, 0deg) + 3deg)) translateY(calc(var(--rise) * 0.10)) translateX(2px);
+  }
+  25% {
+    transform: rotate(calc(var(--start-rotation, 0deg) + 7deg)) translateY(calc(var(--rise) * 0.25)) translateX(4px);
+    opacity: 0.7;
+  }
+  40% {
+    transform: rotate(calc(var(--start-rotation, 0deg) + 12deg)) translateY(calc(var(--rise) * 0.40)) translateX(-3px);
+    opacity: 0.65;
+  }
+  60% {
+    transform: rotate(calc(var(--start-rotation, 0deg) + 18deg)) translateY(calc(var(--rise) * 0.60)) translateX(4px);
+    opacity: 0.6;
+  }
+  80% {
+    transform: rotate(calc(var(--start-rotation, 0deg) + 25deg)) translateY(calc(var(--rise) * 0.80)) translateX(-2px);
+    opacity: 0.4;
+  }
+  92% {
+    transform: rotate(calc(var(--start-rotation, 0deg) + 32deg)) translateY(calc(var(--rise) * 0.92)) translateX(1px);
+    opacity: 0.15;
+  }
+  100% {
+    transform: rotate(calc(var(--start-rotation, 0deg) + 36deg)) translateY(var(--rise)) translateX(0);
+    opacity: 0;
+  }
+}
+
+/* Legacy viewport-relative rise animations (used by section/dual/light overlays) */
 @keyframes bubble-rise {
   0% {
     transform: translateY(0) translateX(0) scale(0.5);
     opacity: 0;
   }
-
   8% {
     opacity: 0.8;
     transform: translateY(-8vh) translateX(3px) scale(0.8);
   }
-
   50% {
     transform: translateY(-50vh) translateX(-5px) scale(1);
   }
-
   90% {
     opacity: 0.6;
   }
-
   100% {
     transform: translateY(-108vh) translateX(8px) scale(1.1);
     opacity: 0;
@@ -139,26 +224,21 @@
     transform: translateY(0) translateX(0) scale(0.3);
     opacity: 0;
   }
-
   6% {
     opacity: 0.9;
     transform: translateY(-6vh) translateX(4px) scale(0.7);
   }
-
   25% {
     transform: translateY(-25vh) translateX(-8px) scale(1);
   }
-
   50% {
     transform: translateY(-50vh) translateX(6px) scale(1.1);
     opacity: 0.7;
   }
-
   75% {
     transform: translateY(-75vh) translateX(-4px) scale(0.9);
     opacity: 0.4;
   }
-
   100% {
     transform: translateY(-110vh) translateX(10px) scale(0.6);
     opacity: 0;
@@ -167,27 +247,23 @@
 
 @keyframes confetti-float {
   0% {
-    transform: rotate(var(--tw-rotate, 0deg)) translateY(0) translateX(0);
+    transform: rotate(var(--start-rotation, 0deg)) translateY(0) translateX(0);
     opacity: 0.3;
   }
-
   25% {
-    transform: rotate(calc(var(--tw-rotate, 0deg) + 45deg)) translateY(-15vh) translateX(10px);
+    transform: rotate(calc(var(--start-rotation, 0deg) + 45deg)) translateY(-15vh) translateX(10px);
     opacity: 0.7;
   }
-
   50% {
-    transform: rotate(calc(var(--tw-rotate, 0deg) + 90deg)) translateY(-5vh) translateX(-8px);
+    transform: rotate(calc(var(--start-rotation, 0deg) + 90deg)) translateY(-5vh) translateX(-8px);
     opacity: 0.5;
   }
-
   75% {
-    transform: rotate(calc(var(--tw-rotate, 0deg) + 135deg)) translateY(-20vh) translateX(6px);
+    transform: rotate(calc(var(--start-rotation, 0deg) + 135deg)) translateY(-20vh) translateX(6px);
     opacity: 0.8;
   }
-
   100% {
-    transform: rotate(calc(var(--tw-rotate, 0deg) + 180deg)) translateY(0) translateX(0);
+    transform: rotate(calc(var(--start-rotation, 0deg) + 180deg)) translateY(0) translateX(0);
     opacity: 0.3;
   }
 }
@@ -389,12 +465,31 @@
     color: var(--color-text-primary);
   }
 
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    /* Prevent mobile browsers from moving layout on zoom */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
   body {
     background-color: var(--color-bg);
     color: var(--color-text-primary);
+    overflow-x: hidden;
+    /* Prevent pull-to-refresh and overscroll bounce */
+    overscroll-behavior: none;
+    /* Smooth scrolling performance */
+    -webkit-overflow-scrolling: touch;
   }
 
-  html {
-    scroll-behavior: smooth;
+  /* Hardware-accelerated animations on mobile */
+  @media (max-width: 768px) {
+    .animate-caustic-1,
+    .animate-caustic-2,
+    .animate-caustic-3 {
+      will-change: transform;
+      transform: translateZ(0);
+    }
   }
 }

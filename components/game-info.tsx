@@ -24,7 +24,7 @@ export function GameInfo() {
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <span className="font-display text-[0.65rem] tracking-[0.42em] uppercase text-text-muted">
+          <span className="font-display text-[0.65rem] tracking-[0.42em] uppercase text-text-secondary/60">
             {GAME_INFO.sectionNumber}
           </span>
           <h2 className="font-display italic text-3xl tracking-tight text-text-primary sm:text-4xl">

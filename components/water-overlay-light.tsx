@@ -3,65 +3,91 @@
 import { useEffect, useState } from "react";
 
 /**
- * Versão clara do WaterOverlay — fundo off-white, bolhas e formas azuis.
- * Usada na página de Sneak Peeks.
+ * Light version of the WaterOverlay — light blue background, blue bubbles/shapes.
+ * Used on Sneak Peeks page. Uses deterministic seeded random to avoid hydration errors.
  */
+
+// Deterministic seeded random
+function seededRandom(seed: number) {
+  let s = seed;
+  return () => {
+    s = (s * 16807 + 0) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+const rngB = seededRandom(8001);
+const BUBBLES = Array.from({ length: 35 }, (_, i) => ({
+  id: i,
+  left: rngB() * 100,
+  size: 2 + rngB() * 7,
+  delay: rngB() * 14,
+  duration: 7 + rngB() * 10,
+  opacity: 0.12 + rngB() * 0.22,
+}));
+
+const rngP = seededRandom(8002);
+const PARTICLES = Array.from({ length: 30 }, (_, i) => ({
+  id: i,
+  left: rngP() * 100,
+  size: 1 + rngP() * 3,
+  delay: rngP() * 16,
+  duration: 8 + rngP() * 12,
+  opacity: 0.10 + rngP() * 0.18,
+  hue: 200 + rngP() * 30,
+  saturation: 70 + rngP() * 25,
+}));
+
+const rngC = seededRandom(8003);
+const CONFETTI = Array.from({ length: 24 }, (_, i) => ({
+  id: i,
+  left: rngC() * 100,
+  top: rngC() * 100,
+  size: 5 + rngC() * 20,
+  rotation: rngC() * 360,
+  duration: 10 + rngC() * 22,
+  delay: rngC() * 12,
+  opacity: 0.06 + rngC() * 0.12,
+  shape: Math.floor(rngC() * 4),
+  color: Math.floor(rngC() * 3),
+}));
+
+const rngR = seededRandom(8004);
+const RIPPLES = Array.from({ length: 5 }, (_, i) => ({
+  id: i,
+  left: 15 + rngR() * 70,
+  top: 15 + rngR() * 70,
+  delay: i * 3.5,
+  duration: 8 + rngR() * 6,
+}));
+
+const CONFETTI_CLIPS = [
+  "polygon(50% 0%, 0% 100%, 100% 100%)",
+  "polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)",
+  "polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)",
+  "polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)",
+];
+
+const CONFETTI_COLORS = [
+  "rgba(14,80,110,0.45)",
+  "rgba(20,120,150,0.40)",
+  "rgba(16,60,130,0.42)",
+];
+
 export function WaterOverlayLight() {
   const [depth, setDepth] = useState(0);
 
-  const [bubbles] = useState(() =>
-    Array.from({ length: 35 }, (_, i) => ({
-      id: i,
-      left: Math.random() * 100,
-      size: 2 + Math.random() * 7,
-      delay: Math.random() * 14,
-      duration: 7 + Math.random() * 10,
-      opacity: 0.12 + Math.random() * 0.22,
-    }))
-  );
-
-  const [particles] = useState(() =>
-    Array.from({ length: 30 }, (_, i) => ({
-      id: i,
-      left: Math.random() * 100,
-      size: 1 + Math.random() * 3,
-      delay: Math.random() * 16,
-      duration: 8 + Math.random() * 12,
-      opacity: 0.10 + Math.random() * 0.18,
-      hue: 200 + Math.random() * 30,
-      saturation: 70 + Math.random() * 25,
-    }))
-  );
-
-  const [confetti] = useState(() =>
-    Array.from({ length: 24 }, (_, i) => ({
-      id: i,
-      left: Math.random() * 100,
-      top: Math.random() * 100,
-      size: 5 + Math.random() * 20,
-      rotation: Math.random() * 360,
-      duration: 10 + Math.random() * 22,
-      delay: Math.random() * 12,
-      opacity: 0.06 + Math.random() * 0.12,
-      shape: Math.floor(Math.random() * 4),
-      color: Math.floor(Math.random() * 3),
-    }))
-  );
-
-  const [ripples] = useState(() =>
-    Array.from({ length: 5 }, (_, i) => ({
-      id: i,
-      left: 15 + Math.random() * 70,
-      top: 15 + Math.random() * 70,
-      delay: i * 3.5,
-      duration: 8 + Math.random() * 6,
-    }))
-  );
-
   useEffect(() => {
+    let ticking = false;
     const onScroll = () => {
-      const docH = document.documentElement.scrollHeight - window.innerHeight;
-      setDepth(docH > 0 ? Math.max(0, Math.min(1, window.scrollY / docH)) : 0);
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(() => {
+          const docH = document.documentElement.scrollHeight - window.innerHeight;
+          setDepth(docH > 0 ? Math.max(0, Math.min(1, window.scrollY / docH)) : 0);
+          ticking = false;
+        });
+      }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -78,27 +104,13 @@ export function WaterOverlayLight() {
   const scanLineOp   = ramp(0.04, 0.05);
   const vignetteOp   = ramp(0.12, 0.20);
 
-  const confettiClips = [
-    "polygon(50% 0%, 0% 100%, 100% 100%)",
-    "polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)",
-    "polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)",
-    "polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)",
-  ];
-
-  // Azuis mais escuros para o fundo claro
-  const confettiColors = [
-    "rgba(14,80,110,0.45)",
-    "rgba(20,120,150,0.40)",
-    "rgba(16,60,130,0.42)",
-  ];
-
   return (
     <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
 
-      {/* Fundo base */}
+      {/* Background base */}
       <div className="absolute inset-0" style={{ background: "#9ab8cc" }} />
 
-      {/* Gradiente suave de profundidade */}
+      {/* Soft depth gradient */}
       <div
         className="absolute inset-0"
         style={{
@@ -112,9 +124,8 @@ export function WaterOverlayLight() {
         }}
       />
 
-      {/* Caustics — blobs azuis translúcidos */}
+      {/* Caustics */}
       <div className="absolute inset-0 overflow-hidden" style={{ opacity: causticsOp }}>
-        {/* Camada 1 — cyan */}
         <div
           className="absolute inset-0 animate-caustic-1"
           style={{
@@ -127,7 +138,6 @@ export function WaterOverlayLight() {
             `,
           }}
         />
-        {/* Camada 2 — teal */}
         <div
           className="absolute inset-0 animate-caustic-2"
           style={{
@@ -139,7 +149,6 @@ export function WaterOverlayLight() {
             `,
           }}
         />
-        {/* Camada 3 — azul médio */}
         <div
           className="absolute inset-0 animate-caustic-3"
           style={{
@@ -154,7 +163,7 @@ export function WaterOverlayLight() {
 
       {/* Ripple rings */}
       <div className="absolute inset-0 overflow-hidden" style={{ opacity: rippleOp }}>
-        {ripples.map((r) => (
+        {RIPPLES.map((r) => (
           <div
             key={`ripple-${r.id}`}
             className="absolute rounded-full"
@@ -171,33 +180,34 @@ export function WaterOverlayLight() {
         ))}
       </div>
 
-      {/* Formas geométricas — confetti */}
+      {/* Confetti */}
       <div className="absolute inset-0 overflow-hidden" style={{ opacity: confettiOp }}>
-        {confetti.map((c) => (
+        {CONFETTI.map((c) => (
           <div
             key={`confetti-${c.id}`}
-            className="absolute"
+            className="absolute water-confetti-float"
             style={{
               left: `${c.left}%`,
               top: `${c.top}%`,
               width: c.size,
               height: c.size,
               opacity: c.opacity,
-              clipPath: confettiClips[c.shape],
-              background: confettiColors[c.color],
-              animation: `confetti-float ${c.duration}s ${c.delay}s ease-in-out infinite`,
+              clipPath: CONFETTI_CLIPS[c.shape],
+              background: CONFETTI_COLORS[c.color],
+              animationDuration: `${c.duration}s`,
+              animationDelay: `${c.delay}s`,
               transform: `rotate(${c.rotation}deg)`,
             }}
           />
         ))}
       </div>
 
-      {/* Bolhas */}
+      {/* Bubbles */}
       <div className="absolute inset-0 overflow-hidden" style={{ opacity: bubbleOp }}>
-        {bubbles.map((b) => (
+        {BUBBLES.map((b) => (
           <div
             key={`bubble-${b.id}`}
-            className="absolute rounded-full"
+            className="absolute rounded-full water-bubble-rise"
             style={{
               left: `${b.left}%`,
               bottom: "-10px",
@@ -207,18 +217,19 @@ export function WaterOverlayLight() {
               background:
                 "radial-gradient(circle at 30% 30%, rgba(20,100,140,0.65), rgba(14,70,100,0.35))",
               border: "0.5px solid rgba(14,80,120,0.50)",
-              animation: `bubble-rise ${b.duration}s ${b.delay}s linear infinite`,
+              animationDuration: `${b.duration}s`,
+              animationDelay: `${b.delay}s`,
             }}
           />
         ))}
       </div>
 
-      {/* Partículas luminosas */}
+      {/* Particles */}
       <div className="absolute inset-0 overflow-hidden" style={{ opacity: particleOp }}>
-        {particles.map((p) => (
+        {PARTICLES.map((p) => (
           <div
             key={`particle-${p.id}`}
-            className="absolute rounded-full"
+            className="absolute rounded-full water-particle-rise"
             style={{
               left: `${p.left}%`,
               bottom: "-10px",
@@ -227,13 +238,14 @@ export function WaterOverlayLight() {
               opacity: p.opacity,
               background: `radial-gradient(circle at 30% 30%, hsla(${p.hue}, ${p.saturation}%, 55%, 0.55), hsla(${p.hue}, ${p.saturation}%, 40%, 0.20))`,
               boxShadow: `0 0 ${p.size * 3}px hsla(${p.hue}, ${p.saturation}%, 50%, 0.30)`,
-              animation: `particle-rise ${p.duration}s ${p.delay}s linear infinite`,
+              animationDuration: `${p.duration}s`,
+              animationDelay: `${p.delay}s`,
             }}
           />
         ))}
       </div>
 
-      {/* Scan lines sutis */}
+      {/* Scan lines */}
       <div
         className="absolute inset-0"
         style={{
@@ -245,7 +257,7 @@ export function WaterOverlayLight() {
         }}
       />
 
-      {/* Vignette suave nas bordas */}
+      {/* Vignette */}
       <div
         className="absolute inset-0"
         style={{

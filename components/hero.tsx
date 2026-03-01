@@ -18,7 +18,7 @@ const BG_SHARDS = [
 
 export function Hero() {
   return (
-    <section className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6" style={{ touchAction: "pan-y" }}>
+    <section className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6">
 
       {/* Decorative background shards */}
       <div className="pointer-events-none absolute inset-0" aria-hidden>

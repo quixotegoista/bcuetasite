@@ -2,6 +2,26 @@
 
 import { motion } from "framer-motion";
 
+// Deterministic seeded random to prevent hydration mismatches
+function seededRandom(seed: number) {
+  let s = seed;
+  return () => {
+    s = (s * 16807 + 0) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+// Pre-generate shard data once at module level (same on server & client)
+const rng = seededRandom(999);
+const SHARDS = Array.from({ length: 12 }, (_, i) => ({
+  spawnY: 280 + rng() * 15,
+  startX: 10 + rng() * 320,
+  endY: 20 + rng() * 40,
+  duration: 5 + rng() * 4,
+  delay: rng() * 8,
+  isWhite: i % 3 === 0,
+}));
+
 /**
  * Scale of Justice - Persona 3 Reload Style
  * - Fix do Eixo: transformOrigin absoluto e "Pino" visual para prender a barra ao poste.
@@ -96,39 +116,26 @@ export function BrokenScale() {
         <circle cx="170" cy="67.5" r="1.5" fill="white" />
 
         {/* ── CACOS FLUTUANTES (Fadeout gradual e contido na tela) ── */}
-        {[...Array(12)].map((_, i) => {
-          const spawnY = 280 + Math.random() * 15; 
-          const startX = 10 + Math.random() * 320; 
-          
-          // endY alterado: Agora os cacos morrem de certeza DENTRO da tela (entre o y=20 e y=60)
-          // Isso impede que eles sejam cortados pelo limite do SVG antes de sumirem
-          const endY = 20 + Math.random() * 40; 
-          
-          const duration = 5 + Math.random() * 4;
-          const delay = Math.random() * 8;
-
-          return (
-            <motion.path
-              key={i}
-              d="M5,0 L10,5 L5,10 L0,5 Z"
-              fill={i % 3 === 0 ? "white" : p3Blue}
-              initial={{ x: startX, y: spawnY, opacity: 0, rotate: 0 }}
-              animate={{ 
-                y: [spawnY, endY], 
-                opacity: [0, 0.8, 0.8, 0], 
-                rotate: [0, 360]
-              }}
-              transition={{
-                duration: duration, 
-                repeat: Infinity, 
-                delay: delay, 
-                ease: "linear",
-                // Fadein de 0% a 10%, voo nítido de 10% a 50%, e um LONG fadeout dos 50% até 100% da viagem.
-                times: [0, 0.1, 0.5, 1] 
-              }}
-            />
-          );
-        })}
+        {SHARDS.map((shard, i) => (
+          <motion.path
+            key={i}
+            d="M5,0 L10,5 L5,10 L0,5 Z"
+            fill={shard.isWhite ? "white" : p3Blue}
+            initial={{ x: shard.startX, y: shard.spawnY, opacity: 0, rotate: 0 }}
+            animate={{
+              y: [shard.spawnY, shard.endY],
+              opacity: [0, 0.8, 0.8, 0],
+              rotate: [0, 360],
+            }}
+            transition={{
+              duration: shard.duration,
+              repeat: Infinity,
+              delay: shard.delay,
+              ease: "linear",
+              times: [0, 0.1, 0.5, 1],
+            }}
+          />
+        ))}
       </svg>
     </motion.div>
   );

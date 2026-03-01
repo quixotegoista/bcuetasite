@@ -117,13 +117,12 @@ export function Hero() {
         </motion.div>
       </div>
 
-      {/* Scroll hint — fixed to visual viewport so zoom doesn't push it */}
+      {/* Scroll hint — anchored to bottom of hero section */}
       <motion.div
-        className="fixed bottom-6 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-2"
+        className="absolute bottom-8 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-2"
         initial={{ opacity: 0 }}
         animate={{ opacity: scrolled ? 0 : 1 }}
         transition={{ delay: scrolled ? 0 : 1.8, duration: 0.8 }}
-        style={{ pointerEvents: "none" }}
       >
         <span className="text-[10px] tracking-[0.22em] uppercase text-text-muted">scroll</span>
         <motion.div

@@ -4,73 +4,71 @@ import { useEffect, useState } from "react";
 
 /**
  * Persona 3 Reload–faithful underwater ambient system.
- *
- * P3R key visual language:
- *  1. Deep blue → teal → cyan color gradient (never grey)
- *  2. Vivid animated caustic blobs (intersecting, high saturation)
- *  3. Sinusoidal wave shimmer (horizontal & vertical)
- *  4. Floating geometric confetti (triangles, diamonds, pentagons) with additive blend
- *  5. Concentric ripple rings expanding outward
- *  6. Bubbles rising + luminous particles
- *  7. Scan-line overlay + deep vignette
- *  8. Color grading: teal midtones, indigo shadows, cyan highlights
- *
- * All layers always visible with a baseline opacity from the start,
- * intensifying smoothly with scroll depth. No pop-ins.
  */
+
+// Deterministic seeded random to avoid hydration mismatches
+function seededRandom(seed: number) {
+  let s = seed;
+  return () => {
+    s = (s * 16807 + 0) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+// Pre-generate all particle data deterministically (module scope = same on server & client)
+const rngB = seededRandom(101);
+const BUBBLES = Array.from({ length: 35 }, (_, i) => ({
+  id: i,
+  left: rngB() * 100,
+  size: 2 + rngB() * 7,
+  delay: rngB() * 14,
+  duration: 7 + rngB() * 10,
+  opacity: 0.07 + rngB() * 0.16,
+}));
+
+const rngP = seededRandom(202);
+const PARTICLES = Array.from({ length: 30 }, (_, i) => ({
+  id: i,
+  left: rngP() * 100,
+  size: 1 + rngP() * 3,
+  delay: rngP() * 16,
+  duration: 8 + rngP() * 12,
+  opacity: 0.05 + rngP() * 0.14,
+  hue: 175 + rngP() * 50,
+  saturation: 55 + rngP() * 45,
+}));
+
+const rngC = seededRandom(303);
+const CONFETTI = Array.from({ length: 24 }, (_, i) => ({
+  id: i,
+  left: rngC() * 100,
+  top: rngC() * 100,
+  size: 5 + rngC() * 20,
+  rotation: rngC() * 360,
+  duration: 10 + rngC() * 22,
+  delay: rngC() * 12,
+  opacity: 0.025 + rngC() * 0.07,
+  shape: Math.floor(rngC() * 4),
+  color: Math.floor(rngC() * 3),
+}));
+
+const rngR = seededRandom(404);
+const RIPPLES = Array.from({ length: 5 }, (_, i) => ({
+  id: i,
+  left: 15 + rngR() * 70,
+  top: 15 + rngR() * 70,
+  delay: i * 3.5,
+  duration: 8 + rngR() * 6,
+  maxSize: 200 + rngR() * 300,
+}));
+
 export function WaterOverlay() {
   const [depth, setDepth] = useState(0);
 
-  const [bubbles] = useState(() =>
-    Array.from({ length: 35 }, (_, i) => ({
-      id: i,
-      left: Math.random() * 100,
-      size: 2 + Math.random() * 7,
-      delay: Math.random() * 14,
-      duration: 7 + Math.random() * 10,
-      opacity: 0.07 + Math.random() * 0.16,
-    }))
-  );
-
-  const [particles] = useState(() =>
-    Array.from({ length: 30 }, (_, i) => ({
-      id: i,
-      left: Math.random() * 100,
-      size: 1 + Math.random() * 3,
-      delay: Math.random() * 16,
-      duration: 8 + Math.random() * 12,
-      opacity: 0.05 + Math.random() * 0.14,
-      hue: 175 + Math.random() * 50,
-      saturation: 55 + Math.random() * 45,
-    }))
-  );
-
-  const [confetti] = useState(() =>
-    Array.from({ length: 24 }, (_, i) => ({
-      id: i,
-      left: Math.random() * 100,
-      top: Math.random() * 100,
-      size: 5 + Math.random() * 20,
-      rotation: Math.random() * 360,
-      duration: 10 + Math.random() * 22,
-      delay: Math.random() * 12,
-      opacity: 0.025 + Math.random() * 0.07,
-      shape: Math.floor(Math.random() * 4),
-      // P3R uses teal, cyan, indigo tints on confetti
-      color: Math.floor(Math.random() * 3),
-    }))
-  );
-
-  const [ripples] = useState(() =>
-    Array.from({ length: 5 }, (_, i) => ({
-      id: i,
-      left: 15 + Math.random() * 70,
-      top: 15 + Math.random() * 70,
-      delay: i * 3.5,
-      duration: 8 + Math.random() * 6,
-      maxSize: 200 + Math.random() * 300,
-    }))
-  );
+  const bubbles = BUBBLES;
+  const particles = PARTICLES;
+  const confetti = CONFETTI;
+  const ripples = RIPPLES;
 
   useEffect(() => {
     const onScroll = () => {
@@ -88,9 +86,9 @@ export function WaterOverlay() {
   const causticsOp     = ramp(0.28, 0.82);
   const distortionOp   = ramp(0.05, 0.12);
   const gradientOp     = ramp(0.14, 0.38);
-  const vignetteOp     = ramp(0.10, 0.72);
-  const edgeGlowOp     = ramp(0.08, 0.42);
-  const abyssOp        = ramp(0.0, 0.55);
+  const vignetteOp     = ramp(0.08, 0.45);
+  const edgeGlowOp     = ramp(0.06, 0.28);
+  const abyssOp        = ramp(0.0, 0.30);
   const scanLineOp     = ramp(0.03, 0.06);
   const confettiOp     = ramp(0.18, 0.50);
   const bubbleOp       = ramp(0.28, 0.65);
@@ -112,7 +110,7 @@ export function WaterOverlay() {
   ];
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-50" aria-hidden="true">
+    <div className="water-overlay-container pointer-events-none fixed inset-0 z-50" aria-hidden="true">
 
       {/* 1. Base P3R color grading — deep blue-indigo */}
       <div
@@ -208,11 +206,11 @@ export function WaterOverlay() {
             style={{
               left: `${r.left}%`,
               top: `${r.top}%`,
-              width: 0,
-              height: 0,
+              width: 500,
+              height: 500,
               border: "1px solid rgba(56,200,232,0.12)",
               animation: `p3r-ripple ${r.duration}s ${r.delay}s ease-out infinite`,
-              transform: "translate(-50%, -50%)",
+              willChange: "transform, opacity",
             }}
           />
         ))}
@@ -260,7 +258,7 @@ export function WaterOverlay() {
         {confetti.map((c) => (
           <div
             key={`confetti-${c.id}`}
-            className="absolute"
+            className="confetti-el absolute"
             style={{
               left: `${c.left}%`,
               top: `${c.top}%`,
@@ -282,7 +280,7 @@ export function WaterOverlay() {
         {bubbles.map((b) => (
           <div
             key={`bubble-${b.id}`}
-            className="absolute rounded-full"
+            className="bubble-el absolute rounded-full"
             style={{
               left: `${b.left}%`,
               bottom: "-10px",
@@ -292,6 +290,7 @@ export function WaterOverlay() {
               background: "radial-gradient(circle at 30% 30%, rgba(56,200,232,0.28), rgba(26,120,136,0.10))",
               border: "0.5px solid rgba(56,200,232,0.22)",
               animation: `bubble-rise ${b.duration * (1 - depth * 0.45)}s ${b.delay}s linear infinite`,
+              willChange: "transform, opacity",
             }}
           />
         ))}
@@ -302,7 +301,7 @@ export function WaterOverlay() {
         {particles.map((p) => (
           <div
             key={`particle-${p.id}`}
-            className="absolute rounded-full"
+            className="particle-el absolute rounded-full"
             style={{
               left: `${p.left}%`,
               bottom: "-10px",
@@ -312,6 +311,7 @@ export function WaterOverlay() {
               background: `radial-gradient(circle at 30% 30%, hsla(${p.hue}, ${p.saturation}%, 72%, 0.40), hsla(${p.hue}, ${p.saturation}%, 48%, 0.14))`,
               boxShadow: `0 0 ${p.size * 3}px hsla(${p.hue}, ${p.saturation}%, 60%, 0.22)`,
               animation: `particle-rise ${p.duration * (1 - depth * 0.4)}s ${p.delay}s linear infinite`,
+              willChange: "transform, opacity",
             }}
           />
         ))}

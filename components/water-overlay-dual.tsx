@@ -139,7 +139,7 @@ export function WaterOverlayDual() {
   const clashShift = Math.min(scrollY * 0.02, 4);
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+    <div className="water-overlay-container pointer-events-none absolute inset-0 z-0" aria-hidden="true">
 
       {/* ==========================================
           BACKGROUND ZONES
@@ -436,11 +436,11 @@ export function WaterOverlayDual() {
               style={{
                 left: `${r.left}%`,
                 top: `${r.top}%`,
-                width: 0,
-                height: 0,
+                width: 500,
+                height: 500,
                 border: "1px solid rgba(56,200,232,0.14)",
                 animation: `p3r-ripple ${r.duration}s ${r.delay}s ease-out infinite`,
-                transform: "translate(-50%, -50%)",
+                willChange: "transform, opacity",
               }}
             />
           ))}
@@ -583,11 +583,11 @@ export function WaterOverlayDual() {
               style={{
                 left: `${r.left}%`,
                 top: `${r.top}%`,
-                width: 0,
-                height: 0,
+                width: 500,
+                height: 500,
                 border: "1px solid rgba(20,80,140,0.22)",
                 animation: `p3r-ripple ${r.duration}s ${r.delay}s ease-out infinite`,
-                transform: "translate(-50%, -50%)",
+                willChange: "transform, opacity",
               }}
             />
           ))}

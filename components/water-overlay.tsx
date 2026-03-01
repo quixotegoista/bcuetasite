@@ -51,12 +51,12 @@ const ALL_PARTICLES = Array.from({ length: 22 }, (_, i) => ({
 const rngC = seededRandom(256);
 const ALL_CONFETTI = Array.from({ length: 18 }, (_, i) => ({
   id: i,
-  left: 5 + rngC() * 88,          // keep away from edges
+  left: 5 + rngC() * 88,
   size: 12 + rngC() * 28,
   rotation: rngC() * 360,
-  duration: 50 + rngC() * 70,      // much slower: 50-120s for full page
-  delay: rngC() * 30,              // stagger more
-  opacity: 0.35 + rngC() * 0.45,
+  duration: 55 + rngC() * 65,      // 55-120s
+  delay: rngC() * 10,              // max 10s delay so they show quickly
+  opacity: 0.40 + rngC() * 0.40,
   shape: Math.floor(rngC() * 4),
   color: Math.floor(rngC() * 3),
 }));

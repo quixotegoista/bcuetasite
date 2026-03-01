@@ -10,7 +10,7 @@ import { useEffect, useState, useMemo, useCallback } from "react";
  * short CSS animations (~30-50vh travel). They do NOT follow the viewport.
  * As you scroll you encounter them — true depth.
  *
- * On mobile (<768px) element counts are halved for perf.
+ * On mobile the element counts are halved for perf.
  */
 
 // ── deterministic seed ──────────────────────────────────────────────────
@@ -26,12 +26,12 @@ function seededRandom(seed: number) {
 const rngB = seededRandom(42);
 const ALL_BUBBLES = Array.from({ length: 40 }, (_, i) => ({
   id: i,
-  left: rngB() * 100,                // % horizontal
-  top: rngB() * 100,                 // % vertical — spread across full page
-  size: 5 + rngB() * 16,             // 5-21px
+  left: rngB() * 100,
+  top: rngB() * 100,
+  size: 5 + rngB() * 16,
   delay: rngB() * 12,
-  duration: 10 + rngB() * 14,        // 10-24s local rise
-  opacity: 0.30 + rngB() * 0.50,     // 0.30-0.80
+  duration: 10 + rngB() * 14,
+  opacity: 0.30 + rngB() * 0.50,
 }));
 
 const rngP = seededRandom(137);
@@ -92,13 +92,11 @@ export function WaterOverlay() {
   useEffect(() => {
     setMounted(true);
 
-    // Detect mobile
     const mq = window.matchMedia("(max-width: 768px)");
     setIsMobile(mq.matches);
     const mqHandler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
     mq.addEventListener("change", mqHandler);
 
-    // Scroll depth (0-1) for atmospheric tinting only
     let ticking = false;
     const onScroll = () => {
       if (!ticking) {
@@ -123,7 +121,6 @@ export function WaterOverlay() {
   const CONFETTI  = isMobile ? ALL_CONFETTI.slice(0, 10)   : ALL_CONFETTI;
   const RIPPLES   = isMobile ? ALL_RIPPLES.slice(0, 1)     : ALL_RIPPLES;
 
-  // Atmospheric depth ramps (scroll-driven)
   const t = depth;
   const ramp = useCallback((base: number, range: number) => base + t * range, [t]);
 
@@ -137,7 +134,7 @@ export function WaterOverlay() {
   const scanLineOp     = ramp(0.03, 0.06);
   const colorGradingOp = ramp(0.08, 0.22);
 
-  // ── memoised bubble elements (absolute in page-space) ─────────────────
+  // ── memoised page-space elements ──────────────────────────────────────
   const bubbleElements = useMemo(() => {
     if (!mounted) return null;
     return BUBBLES.map((b) => (
@@ -153,7 +150,11 @@ export function WaterOverlay() {
           background: `radial-gradient(circle at 32% 28%, rgba(180,240,255,0.45) 0%, rgba(56,200,232,0.30) 30%, rgba(26,120,136,0.14) 60%, rgba(10,60,80,0.08) 100%)`,
           border: "0.5px solid rgba(56,200,232,0.30)",
           boxShadow: `0 0 ${b.size * 2.5}px rgba(56,200,232,0.22), inset -${b.size * 0.15}px ${b.size * 0.15}px ${b.size * 0.3}px rgba(0,20,40,0.25)`,
-          animation: `bubble-rise-local ${b.duration}s ${b.delay}s linear infinite`,
+          animationName: "bubble-rise-local",
+          animationDuration: `${b.duration}s`,
+          animationDelay: `${b.delay}s`,
+          animationTimingFunction: "linear",
+          animationIterationCount: "infinite",
           willChange: "transform, opacity",
         }}
       />
@@ -174,7 +175,11 @@ export function WaterOverlay() {
           opacity: p.opacity,
           background: `radial-gradient(circle at 30% 30%, hsla(${p.hue}, ${p.saturation}%, 82%, 0.60), hsla(${p.hue}, ${p.saturation}%, 52%, 0.25))`,
           boxShadow: `0 0 ${p.size * 4}px hsla(${p.hue}, ${p.saturation}%, 60%, 0.30)`,
-          animation: `particle-rise-local ${p.duration}s ${p.delay}s linear infinite`,
+          animationName: "particle-rise-local",
+          animationDuration: `${p.duration}s`,
+          animationDelay: `${p.delay}s`,
+          animationTimingFunction: "linear",
+          animationIterationCount: "infinite",
           willChange: "transform, opacity",
         }}
       />
@@ -196,8 +201,14 @@ export function WaterOverlay() {
           clipPath: CONFETTI_CLIPS[c.shape],
           background: CONFETTI_COLORS[c.color],
           mixBlendMode: "screen",
-          animation: `confetti-drift ${c.duration}s ${c.delay}s ease-in-out infinite`,
-          transform: `rotate(${c.rotation}deg)`,
+          // Use CSS custom property for initial rotation so the keyframe
+          // animation controls `transform` without conflict
+          ["--start-rotation" as string]: `${c.rotation}deg`,
+          animationName: "confetti-drift",
+          animationDuration: `${c.duration}s`,
+          animationDelay: `${c.delay}s`,
+          animationTimingFunction: "ease-in-out",
+          animationIterationCount: "infinite",
           willChange: "transform, opacity",
         }}
       />
@@ -216,7 +227,12 @@ export function WaterOverlay() {
           width: 0,
           height: 0,
           border: "1px solid rgba(56,200,232,0.16)",
-          animation: `p3r-ripple ${r.duration}s ${r.delay}s ease-out infinite`,
+          animationName: "p3r-ripple",
+          animationDuration: `${r.duration}s`,
+          animationDelay: `${r.delay}s`,
+          animationTimingFunction: "ease-out",
+          animationIterationCount: "infinite",
+          // translate(-50%,-50%) is fine because keyframes don't touch translate
           transform: "translate(-50%, -50%)",
         }}
       />

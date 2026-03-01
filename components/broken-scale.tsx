@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
 // Deterministic seeded random to prevent hydration mismatches
@@ -29,6 +30,9 @@ const SHARDS = Array.from({ length: 12 }, (_, i) => ({
  * - Alto Contraste (Deep Blue/Black/Cyan/White).
  */
 export function BrokenScale() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   const p3Blue = "#00D2FF"; // Bright Cyan characteristic of P3R
   const p3Dark = "#001A2E"; // Deep velvet blue
 
@@ -115,8 +119,8 @@ export function BrokenScale() {
         <circle cx="170" cy="67.5" r="4.5" fill={p3Dark} stroke={p3Blue} strokeWidth="1.5" />
         <circle cx="170" cy="67.5" r="1.5" fill="white" />
 
-        {/* ── CACOS FLUTUANTES (Fadeout gradual e contido na tela) ── */}
-        {SHARDS.map((shard, i) => (
+        {/* ── CACOS FLUTUANTES (client-only to avoid hydration mismatch) ── */}
+        {mounted && SHARDS.map((shard, i) => (
           <motion.path
             key={i}
             d="M5,0 L10,5 L5,10 L0,5 Z"

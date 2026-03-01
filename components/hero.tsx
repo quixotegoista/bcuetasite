@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { GlassShard } from "./glass-shard";
 import { BrokenScale } from "./broken-scale";
@@ -17,6 +18,14 @@ const BG_SHARDS = [
 ];
 
 export function Hero() {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 80);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
     <section className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6">
 
@@ -108,12 +117,13 @@ export function Hero() {
         </motion.div>
       </div>
 
-      {/* Scroll hint */}
+      {/* Scroll hint — fixed to visual viewport so zoom doesn't push it */}
       <motion.div
-        className="absolute bottom-8 flex flex-col items-center gap-2"
+        className="fixed bottom-6 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-2"
         initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.8, duration: 0.8 }}
+        animate={{ opacity: scrolled ? 0 : 1 }}
+        transition={{ delay: scrolled ? 0 : 1.8, duration: 0.8 }}
+        style={{ pointerEvents: "none" }}
       >
         <span className="text-[10px] tracking-[0.22em] uppercase text-text-muted">scroll</span>
         <motion.div

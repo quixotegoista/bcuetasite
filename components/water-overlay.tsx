@@ -5,14 +5,14 @@ import { useEffect, useState, useMemo, useCallback } from "react";
 /**
  * Persona 3 Reload underwater ambient system with REAL depth.
  *
- * The overlay spans the FULL page height (not just the viewport).
- * Bubbles/particles/confetti exist in the page's coordinate space.
- * They follow their own trajectory upward through the page, completely
- * independent of scroll position — if you scroll up, you'll eventually
- * meet them. True 3D-like depth.
+ * Two layers:
+ *   1. ABSOLUTE layer — spans the FULL page height. Bubbles, particles,
+ *      and confetti live here in document-space. They follow their own
+ *      trajectory and are NOT tied to the viewport. Scroll to meet them.
+ *   2. FIXED layer — viewport-locked atmospheric tinting (caustics, vignette,
+ *      gradients, etc.) that intensifies as you scroll deeper.
  *
- * On mobile (<768px), element counts are halved for performance.
- * Uses CSS keyframe animations for GPU compositing.
+ * On mobile (&lt;768px), element counts are halved for performance.
  */
 
 // Deterministic seeded random to avoid hydration mismatches
@@ -24,25 +24,25 @@ function seededRandom(seed: number) {
   };
 }
 
-// Pre-generate all random data deterministically
+// Pre-generate all random data deterministically (same server & client)
 const rngB = seededRandom(42);
 const ALL_BUBBLES = Array.from({ length: 18 }, (_, i) => ({
   id: i,
   left: rngB() * 100,
-  size: 2 + rngB() * 7,
+  size: 4 + rngB() * 10,
   delay: rngB() * 14,
   duration: 14 + rngB() * 18,
-  opacity: 0.08 + rngB() * 0.16,
+  opacity: 0.25 + rngB() * 0.35,
 }));
 
 const rngP = seededRandom(137);
 const ALL_PARTICLES = Array.from({ length: 14 }, (_, i) => ({
   id: i,
   left: rngP() * 100,
-  size: 1 + rngP() * 3,
+  size: 2 + rngP() * 5,
   delay: rngP() * 16,
   duration: 16 + rngP() * 20,
-  opacity: 0.06 + rngP() * 0.14,
+  opacity: 0.18 + rngP() * 0.30,
   hue: 175 + rngP() * 50,
   saturation: 55 + rngP() * 45,
 }));
@@ -56,7 +56,7 @@ const ALL_CONFETTI = Array.from({ length: 12 }, (_, i) => ({
   rotation: rngC() * 360,
   duration: 12 + rngC() * 22,
   delay: rngC() * 12,
-  opacity: 0.025 + rngC() * 0.07,
+  opacity: 0.06 + rngC() * 0.14,
   shape: Math.floor(rngC() * 4),
   color: Math.floor(rngC() * 3),
 }));
@@ -86,28 +86,28 @@ const CONFETTI_COLORS = [
 export function WaterOverlay() {
   const [depth, setDepth] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
-  const [pageHeight, setPageHeight] = useState(0);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
+
     // Detect mobile
     const mq = window.matchMedia("(max-width: 768px)");
     setIsMobile(mq.matches);
     const mqHandler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
     mq.addEventListener("change", mqHandler);
 
-    // Measure full page height and inject CSS custom property
+    // Measure page height and set CSS var for keyframe animations
     const updatePageHeight = () => {
       const h = document.documentElement.scrollHeight;
-      setPageHeight(h);
       document.documentElement.style.setProperty("--page-height", `${h}px`);
     };
     updatePageHeight();
 
-    // Re-measure on resize (content may reflow)
     const ro = new ResizeObserver(() => updatePageHeight());
     ro.observe(document.body);
 
-    // Scroll depth for tinting overlays
+    // Scroll depth for tinting
     let ticking = false;
     const onScroll = () => {
       if (!ticking) {
@@ -151,126 +151,131 @@ export function WaterOverlay() {
   const rippleOp       = ramp(0.06, 0.25);
   const colorGradingOp = ramp(0.08, 0.22);
 
-  // Memoize animated elements — rebuild only when mobile state changes
-  const bubbleElements = useMemo(() => BUBBLES.map((b) => (
-    <div
-      key={`bubble-${b.id}`}
-      className="absolute rounded-full water-bubble-rise"
-      style={{
-        left: `${b.left}%`,
-        bottom: "0px",
-        width: b.size,
-        height: b.size,
-        opacity: b.opacity,
-        background: `radial-gradient(circle at 32% 28%, rgba(180,240,255,0.35) 0%, rgba(56,200,232,0.22) 30%, rgba(26,120,136,0.10) 60%, rgba(10,60,80,0.06) 100%)`,
-        border: "0.5px solid rgba(56,200,232,0.25)",
-        boxShadow: `
-          0 0 ${b.size * 2}px rgba(56,200,232,0.15),
-          inset -${b.size * 0.15}px ${b.size * 0.15}px ${b.size * 0.3}px rgba(0,20,40,0.2),
-          inset ${b.size * 0.1}px -${b.size * 0.1}px ${b.size * 0.2}px rgba(180,240,255,0.08)
-        `,
-        animationDuration: `${b.duration}s`,
-        animationDelay: `${b.delay}s`,
-        willChange: "transform, opacity",
-      }}
-    />
-  )), [BUBBLES]);
+  // Only render animated elements after mount (avoids SSR flicker)
+  const bubbleElements = useMemo(() => {
+    if (!mounted) return null;
+    return BUBBLES.map((b) => (
+      <div
+        key={`bubble-${b.id}`}
+        className="absolute rounded-full water-bubble-rise"
+        style={{
+          left: `${b.left}%`,
+          bottom: 0,
+          width: b.size,
+          height: b.size,
+          opacity: b.opacity,
+          background: `radial-gradient(circle at 32% 28%, rgba(180,240,255,0.35) 0%, rgba(56,200,232,0.22) 30%, rgba(26,120,136,0.10) 60%, rgba(10,60,80,0.06) 100%)`,
+          border: "0.5px solid rgba(56,200,232,0.25)",
+          boxShadow: `0 0 ${b.size * 2}px rgba(56,200,232,0.15), inset -${b.size * 0.15}px ${b.size * 0.15}px ${b.size * 0.3}px rgba(0,20,40,0.2)`,
+          animationDuration: `${b.duration}s`,
+          animationDelay: `${b.delay}s`,
+          willChange: "transform, opacity",
+        }}
+      />
+    ));
+  }, [mounted, BUBBLES]);
 
-  const particleElements = useMemo(() => PARTICLES.map((p) => (
-    <div
-      key={`particle-${p.id}`}
-      className="absolute rounded-full water-particle-rise"
-      style={{
-        left: `${p.left}%`,
-        bottom: "0px",
-        width: p.size,
-        height: p.size,
-        opacity: p.opacity,
-        background: `radial-gradient(circle at 30% 30%, hsla(${p.hue}, ${p.saturation}%, 82%, 0.50), hsla(${p.hue}, ${p.saturation}%, 52%, 0.18))`,
-        boxShadow: `0 0 ${p.size * 3}px hsla(${p.hue}, ${p.saturation}%, 60%, 0.22)`,
-        animationDuration: `${p.duration}s`,
-        animationDelay: `${p.delay}s`,
-        willChange: "transform, opacity",
-      }}
-    />
-  )), [PARTICLES]);
+  const particleElements = useMemo(() => {
+    if (!mounted) return null;
+    return PARTICLES.map((p) => (
+      <div
+        key={`particle-${p.id}`}
+        className="absolute rounded-full water-particle-rise"
+        style={{
+          left: `${p.left}%`,
+          bottom: 0,
+          width: p.size,
+          height: p.size,
+          opacity: p.opacity,
+          background: `radial-gradient(circle at 30% 30%, hsla(${p.hue}, ${p.saturation}%, 82%, 0.50), hsla(${p.hue}, ${p.saturation}%, 52%, 0.18))`,
+          boxShadow: `0 0 ${p.size * 3}px hsla(${p.hue}, ${p.saturation}%, 60%, 0.22)`,
+          animationDuration: `${p.duration}s`,
+          animationDelay: `${p.delay}s`,
+          willChange: "transform, opacity",
+        }}
+      />
+    ));
+  }, [mounted, PARTICLES]);
 
-  const confettiElements = useMemo(() => CONFETTI.map((c) => (
-    <div
-      key={`confetti-${c.id}`}
-      className="absolute water-confetti-float"
-      style={{
-        left: `${c.left}%`,
-        top: `${c.top}%`,
-        width: c.size,
-        height: c.size,
-        opacity: c.opacity,
-        clipPath: CONFETTI_CLIPS[c.shape],
-        background: CONFETTI_COLORS[c.color],
-        mixBlendMode: "screen",
-        animationDuration: `${c.duration}s`,
-        animationDelay: `${c.delay}s`,
-        transform: `rotate(${c.rotation}deg)`,
-        willChange: "transform, opacity",
-      }}
-    />
-  )), [CONFETTI]);
+  const confettiElements = useMemo(() => {
+    if (!mounted) return null;
+    return CONFETTI.map((c) => (
+      <div
+        key={`confetti-${c.id}`}
+        className="absolute water-confetti-float"
+        style={{
+          left: `${c.left}%`,
+          top: `${c.top}%`,
+          width: c.size,
+          height: c.size,
+          opacity: c.opacity,
+          clipPath: CONFETTI_CLIPS[c.shape],
+          background: CONFETTI_COLORS[c.color],
+          mixBlendMode: "screen",
+          animationDuration: `${c.duration}s`,
+          animationDelay: `${c.delay}s`,
+          transform: `rotate(${c.rotation}deg)`,
+          willChange: "transform, opacity",
+        }}
+      />
+    ));
+  }, [mounted, CONFETTI]);
 
-  const rippleElements = useMemo(() => RIPPLES.map((r) => (
-    <div
-      key={`ripple-${r.id}`}
-      className="absolute rounded-full"
-      style={{
-        left: `${r.left}%`,
-        top: `${r.top}%`,
-        width: 0,
-        height: 0,
-        border: "1px solid rgba(56,200,232,0.12)",
-        animation: `p3r-ripple ${r.duration}s ${r.delay}s ease-out infinite`,
-        transform: "translate(-50%, -50%)",
-      }}
-    />
-  )), [RIPPLES]);
+  const rippleElements = useMemo(() => {
+    if (!mounted) return null;
+    return RIPPLES.map((r) => (
+      <div
+        key={`ripple-${r.id}`}
+        className="absolute rounded-full"
+        style={{
+          left: `${r.left}%`,
+          top: `${r.top}%`,
+          width: 0,
+          height: 0,
+          border: "1px solid rgba(56,200,232,0.12)",
+          animation: `p3r-ripple ${r.duration}s ${r.delay}s ease-out infinite`,
+          transform: "translate(-50%, -50%)",
+        }}
+      />
+    ));
+  }, [mounted, RIPPLES]);
 
   return (
     <>
-      {/* 
-        FULL-PAGE overlay: position absolute, spans the ENTIRE document height.
-        Bubbles/particles live in page-space, not viewport-space.
-        Scrolling moves you through the page — the bubbles stay where they are.
+      {/*
+        FULL-PAGE absolute overlay: spans the entire document height.
+        Bubbles/particles/confetti live in document-space.
+        They are NOT tied to the viewport — scroll and you'll meet them.
       */}
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 z-0"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
         aria-hidden="true"
-        style={{
-          height: pageHeight > 0 ? pageHeight : "100%",
-          contain: "layout style",
-        }}
+        style={{ contain: "layout style" }}
       >
-        {/* Confetti polygons (in page-space) */}
-        <div className="absolute inset-0 overflow-hidden" style={{ opacity: confettiOp }}>
+        {/* Confetti */}
+        <div className="absolute inset-0" style={{ opacity: confettiOp }}>
           {confettiElements}
         </div>
 
-        {/* Bubbles rise through full page height */}
-        <div className="absolute inset-0 overflow-hidden" style={{ opacity: bubbleOp }}>
+        {/* Bubbles rise from bottom of page */}
+        <div className="absolute inset-0" style={{ opacity: bubbleOp }}>
           {bubbleElements}
         </div>
 
-        {/* Particles rise through full page height */}
-        <div className="absolute inset-0 overflow-hidden" style={{ opacity: particleOp }}>
+        {/* Particles rise from bottom of page */}
+        <div className="absolute inset-0" style={{ opacity: particleOp }}>
           {particleElements}
         </div>
 
-        {/* Ripples in page-space */}
-        <div className="absolute inset-0 overflow-hidden" style={{ opacity: rippleOp }}>
+        {/* Ripples */}
+        <div className="absolute inset-0" style={{ opacity: rippleOp }}>
           {rippleElements}
         </div>
       </div>
 
-      {/* 
-        VIEWPORT-FIXED tinting overlays: these DO follow the viewport
-        (caustics, vignette, gradients, etc.) for atmospheric depth effect.
+      {/*
+        VIEWPORT-FIXED tinting overlays: caustics, vignette, gradients.
+        These follow the viewport for atmospheric depth effect.
       */}
       <div
         className="pointer-events-none fixed inset-0 z-0"
@@ -282,131 +287,55 @@ export function WaterOverlay() {
           className="absolute inset-0"
           style={{
             opacity: baseTint,
-            background: `linear-gradient(
-              170deg,
-              rgba(6, 16, 48, 0.50) 0%,
-              rgba(3, 10, 40, 0.75) 30%,
-              rgba(1, 6, 28, 0.90) 65%,
-              rgba(0, 2, 16, 0.97) 100%
-            )`,
+            background: `linear-gradient(170deg, rgba(6,16,48,0.50) 0%, rgba(3,10,40,0.75) 30%, rgba(1,6,28,0.90) 65%, rgba(0,2,16,0.97) 100%)`,
           }}
         />
 
-        {/* 2. P3R teal/indigo color grading overlay */}
+        {/* 2. Teal/indigo color grading */}
         <div className="absolute inset-0" style={{ opacity: colorGradingOp }}>
-          <div
-            className="absolute inset-0"
-            style={{
-              background: "linear-gradient(180deg, rgba(26,120,136,0.12) 0%, rgba(26,120,136,0.06) 40%, transparent 70%)",
-            }}
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background: "linear-gradient(180deg, transparent 40%, rgba(26,40,96,0.10) 70%, rgba(6,16,40,0.18) 100%)",
-            }}
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background: "radial-gradient(ellipse 80% 80% at 50% 50%, transparent 50%, rgba(136,40,56,0.04) 80%, rgba(136,40,56,0.08) 100%)",
-            }}
-          />
+          <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(26,120,136,0.12) 0%, rgba(26,120,136,0.06) 40%, transparent 70%)" }} />
+          <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, transparent 40%, rgba(26,40,96,0.10) 70%, rgba(6,16,40,0.18) 100%)" }} />
+          <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse 80% 80% at 50% 50%, transparent 50%, rgba(136,40,56,0.04) 80%, rgba(136,40,56,0.08) 100%)" }} />
         </div>
 
         {/* 3. Sinusoidal wave distortion (desktop only) */}
         {!isMobile && (
           <div className="absolute inset-0" style={{ opacity: distortionOp }}>
-            <div
-              className="absolute inset-0"
-              style={{
-                animation: "p3r-wave-distortion 5s ease-in-out infinite",
-                background: `repeating-linear-gradient(
-                  0deg, transparent, transparent 35px,
-                  rgba(56,200,232,0.022) 35px, rgba(56,200,232,0.022) 37px
-                )`,
-              }}
-            />
-            <div
-              className="absolute inset-0"
-              style={{
-                animation: "p3r-wave-distortion-2 7s ease-in-out infinite",
-                background: `repeating-linear-gradient(
-                  90deg, transparent, transparent 50px,
-                  rgba(26,120,136,0.018) 50px, rgba(26,120,136,0.018) 52px
-                )`,
-              }}
-            />
+            <div className="absolute inset-0" style={{ animation: "p3r-wave-distortion 5s ease-in-out infinite", background: `repeating-linear-gradient(0deg, transparent, transparent 35px, rgba(56,200,232,0.022) 35px, rgba(56,200,232,0.022) 37px)` }} />
+            <div className="absolute inset-0" style={{ animation: "p3r-wave-distortion-2 7s ease-in-out infinite", background: `repeating-linear-gradient(90deg, transparent, transparent 50px, rgba(26,120,136,0.018) 50px, rgba(26,120,136,0.018) 52px)` }} />
           </div>
         )}
 
-        {/* 4. P3R Caustic layers */}
+        {/* 4. Caustics */}
         <div className="absolute inset-0 overflow-hidden" style={{ opacity: causticsOp }}>
           <P3RCausticLayer isMobile={isMobile} />
         </div>
 
         {/* 5. Gradient overlays */}
         <div className="absolute inset-0" style={{ opacity: gradientOp }}>
-          <div
-            className="absolute inset-0"
-            style={{
-              background: "linear-gradient(to bottom, rgba(56,200,232,0.10) 0%, rgba(26,120,136,0.05) 20%, transparent 45%)",
-            }}
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background: "linear-gradient(to bottom, transparent 50%, rgba(6,16,40,0.18) 75%, rgba(2,4,20,0.35) 100%)",
-            }}
-          />
+          <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(56,200,232,0.10) 0%, rgba(26,120,136,0.05) 20%, transparent 45%)" }} />
+          <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, transparent 50%, rgba(6,16,40,0.18) 75%, rgba(2,4,20,0.35) 100%)" }} />
         </div>
 
         {/* 6. Vignette */}
-        <div
-          className="absolute inset-0"
-          style={{
-            opacity: vignetteOp,
-            background: "radial-gradient(ellipse 55% 44% at 50% 50%, transparent 6%, rgba(6,16,40,0.52) 46%, rgba(2,6,22,0.86) 76%, rgba(0,2,12,0.97) 100%)",
-          }}
-        />
+        <div className="absolute inset-0" style={{ opacity: vignetteOp, background: "radial-gradient(ellipse 55% 44% at 50% 50%, transparent 6%, rgba(6,16,40,0.52) 46%, rgba(2,6,22,0.86) 76%, rgba(0,2,12,0.97) 100%)" }} />
         {!isMobile && (
-          <div
-            className="absolute inset-0"
-            style={{
-              opacity: edgeGlowOp,
-              boxShadow: "inset 0 0 150px 55px rgba(20,60,140,0.20), inset 0 0 280px 100px rgba(10,30,80,0.14)",
-            }}
-          />
+          <div className="absolute inset-0" style={{ opacity: edgeGlowOp, boxShadow: "inset 0 0 150px 55px rgba(20,60,140,0.20), inset 0 0 280px 100px rgba(10,30,80,0.14)" }} />
         )}
 
         {/* 7. Deep abyss */}
-        <div
-          className="absolute inset-0"
-          style={{
-            opacity: abyssOp,
-            background: "linear-gradient(to bottom, transparent 0%, rgba(0,4,18,0.65) 50%, rgba(0,2,12,0.92) 100%)",
-          }}
-        />
+        <div className="absolute inset-0" style={{ opacity: abyssOp, background: "linear-gradient(to bottom, transparent 0%, rgba(0,4,18,0.65) 50%, rgba(0,2,12,0.92) 100%)" }} />
 
         {/* 8. Scan-lines (desktop only) */}
         {!isMobile && (
-          <div
-            className="absolute inset-0"
-            style={{
-              opacity: scanLineOp,
-              backgroundImage: `repeating-linear-gradient(
-                0deg, transparent, transparent 2px,
-                rgba(56,200,232,0.04) 2px, rgba(56,200,232,0.04) 4px
-              )`,
-            }}
-          />
+          <div className="absolute inset-0" style={{ opacity: scanLineOp, backgroundImage: `repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(56,200,232,0.04) 2px, rgba(56,200,232,0.04) 4px)` }} />
         )}
       </div>
     </>
   );
 }
 
-/** P3R caustic layer — reduced to 2 layers on mobile, 3 on desktop */
+/** P3R caustic layers */
 function P3RCausticLayer({ isMobile }: { isMobile: boolean }) {
   return (
     <div className="relative h-full w-full" style={{ willChange: "transform" }}>

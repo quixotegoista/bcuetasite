@@ -29,20 +29,20 @@ function seededRandom(seed: number) {
 const rngB = seededRandom(42);
 const ALL_BUBBLES = Array.from({ length: 30 }, (_, i) => ({
   id: i,
-  left: rngB() * 100,
+  left: 2 + rngB() * 96,
   size: 5 + rngB() * 15,
-  delay: rngB() * 20,
-  duration: 18 + rngB() * 24,
+  delay: rngB() * 25,
+  duration: 40 + rngB() * 50,           // 40-90s for full page rise
   opacity: 0.35 + rngB() * 0.45,
 }));
 
 const rngP = seededRandom(137);
 const ALL_PARTICLES = Array.from({ length: 22 }, (_, i) => ({
   id: i,
-  left: rngP() * 100,
+  left: 2 + rngP() * 96,
   size: 2 + rngP() * 6,
-  delay: rngP() * 22,
-  duration: 20 + rngP() * 26,
+  delay: rngP() * 28,
+  duration: 45 + rngP() * 55,           // 45-100s for full page rise
   opacity: 0.25 + rngP() * 0.45,
   hue: 175 + rngP() * 50,
   saturation: 55 + rngP() * 45,
@@ -51,11 +51,11 @@ const ALL_PARTICLES = Array.from({ length: 22 }, (_, i) => ({
 const rngC = seededRandom(256);
 const ALL_CONFETTI = Array.from({ length: 18 }, (_, i) => ({
   id: i,
-  left: rngC() * 100,
-  size: 14 + rngC() * 36,
+  left: 5 + rngC() * 88,          // keep away from edges
+  size: 12 + rngC() * 28,
   rotation: rngC() * 360,
-  duration: 22 + rngC() * 30,
-  delay: rngC() * 18,
+  duration: 50 + rngC() * 70,      // much slower: 50-120s for full page
+  delay: rngC() * 30,              // stagger more
   opacity: 0.35 + rngC() * 0.45,
   shape: Math.floor(rngC() * 4),
   color: Math.floor(rngC() * 3),
@@ -204,7 +204,7 @@ export function WaterOverlay() {
       animationName: "confetti-rise-full",
       animationDuration: `${c.duration}s`,
       animationDelay: `${c.delay}s`,
-      animationTimingFunction: "ease-in-out",
+      animationTimingFunction: "linear",
       animationIterationCount: "infinite",
       willChange: "transform, opacity",
     }),

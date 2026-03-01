@@ -42,6 +42,7 @@ export function BrokenScale() {
       initial={{ opacity: 0, scale: 0.9 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.6 }}
+      suppressHydrationWarning
     >
       {/* Background Decorative Shard (The P3R "Glass" effect) */}
       <motion.svg

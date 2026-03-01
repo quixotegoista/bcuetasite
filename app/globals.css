@@ -109,74 +109,7 @@
   }
 }
 
-/* ── Page-space LOCAL animations (short travel, elements scattered across page) ── */
-@keyframes bubble-rise-local {
-  0% {
-    transform: translateY(0) translateX(0) scale(0.6);
-    opacity: 0;
-  }
-  8% {
-    opacity: 1;
-    transform: translateY(-4vh) translateX(2px) scale(0.85);
-  }
-  50% {
-    transform: translateY(-18vh) translateX(-6px) scale(1);
-  }
-  85% {
-    opacity: 0.7;
-  }
-  100% {
-    transform: translateY(-35vh) translateX(5px) scale(1.05);
-    opacity: 0;
-  }
-}
-
-@keyframes particle-rise-local {
-  0% {
-    transform: translateY(0) translateX(0) scale(0.4);
-    opacity: 0;
-  }
-  6% {
-    opacity: 1;
-    transform: translateY(-3vh) translateX(3px) scale(0.75);
-  }
-  30% {
-    transform: translateY(-10vh) translateX(-5px) scale(1);
-  }
-  60% {
-    transform: translateY(-20vh) translateX(4px) scale(1.05);
-    opacity: 0.7;
-  }
-  100% {
-    transform: translateY(-30vh) translateX(7px) scale(0.7);
-    opacity: 0;
-  }
-}
-
-@keyframes confetti-drift {
-  0% {
-    transform: rotate(var(--start-rotation, 0deg)) translateY(0) translateX(0);
-    opacity: 0.3;
-  }
-  25% {
-    transform: rotate(calc(var(--start-rotation, 0deg) + 30deg)) translateY(-6vh) translateX(8px);
-    opacity: 0.8;
-  }
-  50% {
-    transform: rotate(calc(var(--start-rotation, 0deg) + 60deg)) translateY(-2vh) translateX(-6px);
-    opacity: 0.5;
-  }
-  75% {
-    transform: rotate(calc(var(--start-rotation, 0deg) + 90deg)) translateY(-10vh) translateX(5px);
-    opacity: 0.9;
-  }
-  100% {
-    transform: rotate(calc(var(--start-rotation, 0deg) + 120deg)) translateY(0) translateX(0);
-    opacity: 0.3;
-  }
-}
-
-/* Legacy viewport-relative animations (used by section/dual/light overlays) */
+/* Viewport-relative rise animations */
 @keyframes bubble-rise {
   0% {
     transform: translateY(0) translateX(0) scale(0.5);

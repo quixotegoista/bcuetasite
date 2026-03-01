@@ -35,7 +35,7 @@ export function Roadmap() {
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <span className="font-display text-[0.65rem] tracking-[0.42em] uppercase text-text-muted">
+          <span className="font-display text-[0.65rem] tracking-[0.42em] uppercase text-text-secondary/60">
             {ROADMAP.sectionNumber}
           </span>
           <h2 className="font-display italic text-3xl tracking-tight text-text-primary sm:text-4xl">
@@ -57,7 +57,7 @@ export function Roadmap() {
                 <GlassShard shape={SHAPES[i % SHAPES.length].shape} delay={i * 0.12} rotate={SHAPES[i % SHAPES.length].rot}>
                   <div className="flex flex-col items-center gap-3 px-10 py-11 text-center sm:px-14 sm:py-13">
                     <span className={`text-[11px] font-medium tracking-[0.22em] uppercase ${
-                      step.active ? "text-text-primary" : "text-text-muted"
+                      step.active ? "text-text-primary" : "text-text-secondary/70"
                     }`}>
                       {step.label}
                     </span>

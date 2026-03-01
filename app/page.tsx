@@ -8,7 +8,7 @@ import { WaterOverlay } from "@/components/water-overlay";
 
 export default function Page() {
   return (
-    <main className="relative min-h-screen bg-bg">
+    <main className="relative z-10 min-h-screen">
       <WaterOverlay />
       <Hero />
       <SectionDivider />

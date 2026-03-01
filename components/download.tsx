@@ -17,7 +17,7 @@ export function Download() {
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <span className="font-display text-[0.65rem] tracking-[0.42em] uppercase text-text-muted">03</span>
+          <span className="font-display text-[0.65rem] tracking-[0.42em] uppercase text-text-secondary/60">03</span>
           <h2 className="font-display italic text-3xl tracking-tight text-text-primary sm:text-4xl">
             Download
           </h2>

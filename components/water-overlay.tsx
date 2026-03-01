@@ -52,11 +52,11 @@ const rngC = seededRandom(256);
 const ALL_CONFETTI = Array.from({ length: 18 }, (_, i) => ({
   id: i,
   left: rngC() * 100,
-  size: 8 + rngC() * 24,
+  size: 14 + rngC() * 36,
   rotation: rngC() * 360,
   duration: 22 + rngC() * 30,
   delay: rngC() * 18,
-  opacity: 0.08 + rngC() * 0.18,
+  opacity: 0.35 + rngC() * 0.45,
   shape: Math.floor(rngC() * 4),
   color: Math.floor(rngC() * 3),
 }));
@@ -78,9 +78,9 @@ const CONFETTI_CLIPS = [
 ];
 
 const CONFETTI_COLORS = [
-  "rgba(26,120,136,0.55)",
-  "rgba(56,200,232,0.45)",
-  "rgba(26,40,96,0.65)",
+  "rgba(26,120,136,0.85)",
+  "rgba(56,200,232,0.75)",
+  "rgba(26,40,96,0.90)",
 ];
 
 // ── component ───────────────────────────────────────────────────────────
@@ -199,7 +199,6 @@ export function WaterOverlay() {
       opacity: c.opacity,
       clipPath: CONFETTI_CLIPS[c.shape],
       background: CONFETTI_COLORS[c.color],
-      mixBlendMode: "screen",
       ["--start-rotation" as string]: `${c.rotation}deg`,
       ["--rise" as string]: `-${riseDistance}`,
       animationName: "confetti-rise-full",
@@ -276,7 +275,7 @@ export function WaterOverlay() {
         </div>
 
         {/* Confetti (geometric shapes) */}
-        <div className="absolute inset-0" style={{ opacity: ramp(0.30, 0.55) }}>
+        <div className="absolute inset-0" style={{ opacity: ramp(0.60, 0.40) }}>
           {confettiEls}
         </div>
 

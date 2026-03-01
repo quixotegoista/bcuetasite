@@ -27,7 +27,7 @@ function seededRandom(seed: number) {
 
 // ── Pre-generated element data ──────────────────────────────────────────
 const rngB = seededRandom(42);
-const ALL_BUBBLES = Array.from({ length: 30 }, (_, i) => ({
+const ALL_BUBBLES = Array.from({ length: 18 }, (_, i) => ({
   id: i,
   left: 2 + rngB() * 96,
   size: 5 + rngB() * 15,
@@ -128,9 +128,9 @@ export function WaterOverlay() {
     };
   }, []);
 
-  const BUBBLES   = isMobile ? ALL_BUBBLES.slice(0, 14)   : ALL_BUBBLES;
+  const BUBBLES   = isMobile ? ALL_BUBBLES.slice(0, 8)    : ALL_BUBBLES;
   const PARTICLES = isMobile ? ALL_PARTICLES.slice(0, 10)  : ALL_PARTICLES;
-  const CONFETTI  = isMobile ? ALL_CONFETTI.slice(0, 8)    : ALL_CONFETTI;
+  const CONFETTI  = isMobile ? ALL_CONFETTI.slice(0, 6)    : ALL_CONFETTI;
   const RIPPLES   = isMobile ? ALL_RIPPLES.slice(0, 1)     : ALL_RIPPLES;
 
   const t = depth;

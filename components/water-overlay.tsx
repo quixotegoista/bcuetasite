@@ -3,11 +3,15 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
 
 /**
- * Persona 3 Reload underwater ambient overlay — 3D page-space.
+ * Persona 3 Reload underwater ambient overlay.
  *
  * ALL bubbles, particles, and geometric confetti START at the BOTTOM of the
- * page and RISE upward with the original long-travel animations (108vh).
- * They live in absolute page-space — as you scroll you encounter them.
+ * &lt;main&gt; and RISE to the TOP — covering the full document height.
+ *
+ * They are positioned with `absolute` inside the page, so scrolling reveals
+ * them naturally (3D depth effect). The rise animation uses a CSS variable
+ * `--rise-distance` set to the full document height so they actually travel
+ * the entire page, not just 100vh.
  *
  * Atmospheric FX (caustics, vignette, gradients) are fixed to the viewport.
  */
@@ -21,7 +25,7 @@ function seededRandom(seed: number) {
   };
 }
 
-// ── Elements: all start at bottom: 0, spread horizontally ───────────────
+// ── Pre-generated element data ──────────────────────────────────────────
 const rngB = seededRandom(42);
 const ALL_BUBBLES = Array.from({ length: 30 }, (_, i) => ({
   id: i,
@@ -84,6 +88,7 @@ export function WaterOverlay() {
   const [depth, setDepth] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [riseDistance, setRiseDistance] = useState("400vh");
 
   useEffect(() => {
     setMounted(true);
@@ -92,6 +97,16 @@ export function WaterOverlay() {
     setIsMobile(mq.matches);
     const mqHandler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
     mq.addEventListener("change", mqHandler);
+
+    // Measure actual document height and set as rise distance
+    const updateHeight = () => {
+      const h = document.documentElement.scrollHeight;
+      setRiseDistance(`${h + 200}px`);
+    };
+    updateHeight();
+
+    const ro = new ResizeObserver(updateHeight);
+    ro.observe(document.body);
 
     let ticking = false;
     const onScroll = () => {
@@ -109,6 +124,7 @@ export function WaterOverlay() {
     return () => {
       window.removeEventListener("scroll", onScroll);
       mq.removeEventListener("change", mqHandler);
+      ro.disconnect();
     };
   }, []);
 
@@ -130,86 +146,95 @@ export function WaterOverlay() {
   const scanLineOp     = ramp(0.03, 0.06);
   const colorGradingOp = ramp(0.08, 0.22);
 
-  // ── page-space elements: all start at bottom, rise with original animation ──
-  const bubbleElements = useMemo(() => {
+  // ── Rise animation style builder ──
+  // Each element gets an inline @keyframes-equivalent via translateY(-riseDistance)
+  // We use CSS animation with a custom property for the distance
+  const makeBubbleStyle = useCallback(
+    (b: (typeof ALL_BUBBLES)[number]): React.CSSProperties => ({
+      left: `${b.left}%`,
+      bottom: 0,
+      width: b.size,
+      height: b.size,
+      opacity: b.opacity,
+      background: `radial-gradient(circle at 32% 28%, rgba(180,240,255,0.45) 0%, rgba(56,200,232,0.30) 30%, rgba(26,120,136,0.14) 60%, rgba(10,60,80,0.08) 100%)`,
+      border: "0.5px solid rgba(56,200,232,0.30)",
+      boxShadow: `0 0 ${b.size * 2.5}px rgba(56,200,232,0.22), inset -${b.size * 0.15}px ${b.size * 0.15}px ${b.size * 0.3}px rgba(0,20,40,0.25)`,
+      ["--rise" as string]: `-${riseDistance}`,
+      animationName: "bubble-rise-full",
+      animationDuration: `${b.duration}s`,
+      animationDelay: `${b.delay}s`,
+      animationTimingFunction: "linear",
+      animationIterationCount: "infinite",
+      willChange: "transform, opacity",
+    }),
+    [riseDistance]
+  );
+
+  const makeParticleStyle = useCallback(
+    (p: (typeof ALL_PARTICLES)[number]): React.CSSProperties => ({
+      left: `${p.left}%`,
+      bottom: 0,
+      width: p.size,
+      height: p.size,
+      opacity: p.opacity,
+      background: `radial-gradient(circle at 30% 30%, hsla(${p.hue}, ${p.saturation}%, 82%, 0.60), hsla(${p.hue}, ${p.saturation}%, 52%, 0.25))`,
+      boxShadow: `0 0 ${p.size * 4}px hsla(${p.hue}, ${p.saturation}%, 60%, 0.30)`,
+      ["--rise" as string]: `-${riseDistance}`,
+      animationName: "particle-rise-full",
+      animationDuration: `${p.duration}s`,
+      animationDelay: `${p.delay}s`,
+      animationTimingFunction: "linear",
+      animationIterationCount: "infinite",
+      willChange: "transform, opacity",
+    }),
+    [riseDistance]
+  );
+
+  const makeConfettiStyle = useCallback(
+    (c: (typeof ALL_CONFETTI)[number]): React.CSSProperties => ({
+      left: `${c.left}%`,
+      bottom: 0,
+      width: c.size,
+      height: c.size,
+      opacity: c.opacity,
+      clipPath: CONFETTI_CLIPS[c.shape],
+      background: CONFETTI_COLORS[c.color],
+      mixBlendMode: "screen",
+      ["--start-rotation" as string]: `${c.rotation}deg`,
+      ["--rise" as string]: `-${riseDistance}`,
+      animationName: "confetti-rise-full",
+      animationDuration: `${c.duration}s`,
+      animationDelay: `${c.delay}s`,
+      animationTimingFunction: "ease-in-out",
+      animationIterationCount: "infinite",
+      willChange: "transform, opacity",
+    }),
+    [riseDistance]
+  );
+
+  // ── Memoized element lists ──
+  const bubbleEls = useMemo(() => {
     if (!mounted) return null;
     return BUBBLES.map((b) => (
-      <div
-        key={`b-${b.id}`}
-        className="absolute rounded-full"
-        style={{
-          left: `${b.left}%`,
-          bottom: 0,
-          width: b.size,
-          height: b.size,
-          opacity: b.opacity,
-          background: `radial-gradient(circle at 32% 28%, rgba(180,240,255,0.45) 0%, rgba(56,200,232,0.30) 30%, rgba(26,120,136,0.14) 60%, rgba(10,60,80,0.08) 100%)`,
-          border: "0.5px solid rgba(56,200,232,0.30)",
-          boxShadow: `0 0 ${b.size * 2.5}px rgba(56,200,232,0.22), inset -${b.size * 0.15}px ${b.size * 0.15}px ${b.size * 0.3}px rgba(0,20,40,0.25)`,
-          animationName: "bubble-rise",
-          animationDuration: `${b.duration}s`,
-          animationDelay: `${b.delay}s`,
-          animationTimingFunction: "linear",
-          animationIterationCount: "infinite",
-          willChange: "transform, opacity",
-        }}
-      />
+      <div key={`b-${b.id}`} className="absolute rounded-full" style={makeBubbleStyle(b)} />
     ));
-  }, [mounted, BUBBLES]);
+  }, [mounted, BUBBLES, makeBubbleStyle]);
 
-  const particleElements = useMemo(() => {
+  const particleEls = useMemo(() => {
     if (!mounted) return null;
     return PARTICLES.map((p) => (
-      <div
-        key={`p-${p.id}`}
-        className="absolute rounded-full"
-        style={{
-          left: `${p.left}%`,
-          bottom: 0,
-          width: p.size,
-          height: p.size,
-          opacity: p.opacity,
-          background: `radial-gradient(circle at 30% 30%, hsla(${p.hue}, ${p.saturation}%, 82%, 0.60), hsla(${p.hue}, ${p.saturation}%, 52%, 0.25))`,
-          boxShadow: `0 0 ${p.size * 4}px hsla(${p.hue}, ${p.saturation}%, 60%, 0.30)`,
-          animationName: "particle-rise",
-          animationDuration: `${p.duration}s`,
-          animationDelay: `${p.delay}s`,
-          animationTimingFunction: "linear",
-          animationIterationCount: "infinite",
-          willChange: "transform, opacity",
-        }}
-      />
+      <div key={`p-${p.id}`} className="absolute rounded-full" style={makeParticleStyle(p)} />
     ));
-  }, [mounted, PARTICLES]);
+  }, [mounted, PARTICLES, makeParticleStyle]);
 
-  const confettiElements = useMemo(() => {
+  const confettiEls = useMemo(() => {
     if (!mounted) return null;
     return CONFETTI.map((c) => (
-      <div
-        key={`c-${c.id}`}
-        className="absolute"
-        style={{
-          left: `${c.left}%`,
-          bottom: 0,
-          width: c.size,
-          height: c.size,
-          opacity: c.opacity,
-          clipPath: CONFETTI_CLIPS[c.shape],
-          background: CONFETTI_COLORS[c.color],
-          mixBlendMode: "screen",
-          ["--start-rotation" as string]: `${c.rotation}deg`,
-          animationName: "confetti-float",
-          animationDuration: `${c.duration}s`,
-          animationDelay: `${c.delay}s`,
-          animationTimingFunction: "ease-in-out",
-          animationIterationCount: "infinite",
-          willChange: "transform, opacity",
-        }}
-      />
+      <div key={`c-${c.id}`} className="absolute" style={makeConfettiStyle(c)} />
     ));
-  }, [mounted, CONFETTI]);
+  }, [mounted, CONFETTI, makeConfettiStyle]);
 
-  const rippleElements = useMemo(() => {
+  const rippleEls = useMemo(() => {
     if (!mounted) return null;
     return RIPPLES.map((r) => (
       <div
@@ -234,29 +259,30 @@ export function WaterOverlay() {
 
   return (
     <>
-      {/* ═══ LAYER 1: Page-space elements (absolute, rises from bottom) ═══ */}
+      {/* ═══ LAYER 1: Page-space elements (absolute, rise from bottom to top of page) ═══ */}
       <div
-        className="pointer-events-none absolute inset-0 z-0 overflow-visible"
+        className="pointer-events-none absolute inset-0 z-0"
         aria-hidden="true"
+        style={{ overflow: "hidden" }}
       >
         {/* Bubbles */}
         <div className="absolute inset-0" style={{ opacity: ramp(0.50, 0.50) }}>
-          {bubbleElements}
+          {bubbleEls}
         </div>
 
         {/* Particles */}
         <div className="absolute inset-0" style={{ opacity: ramp(0.40, 0.60) }}>
-          {particleElements}
+          {particleEls}
         </div>
 
         {/* Confetti (geometric shapes) */}
         <div className="absolute inset-0" style={{ opacity: ramp(0.30, 0.55) }}>
-          {confettiElements}
+          {confettiEls}
         </div>
 
         {/* Ripples */}
         <div className="absolute inset-0" style={{ opacity: ramp(0.08, 0.25) }}>
-          {rippleElements}
+          {rippleEls}
         </div>
       </div>
 

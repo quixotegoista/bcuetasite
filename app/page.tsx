@@ -8,16 +8,18 @@ import { WaterOverlay } from "@/components/water-overlay";
 
 export default function Page() {
   return (
-    <main className="relative z-10 min-h-screen">
+    <main className="relative min-h-screen">
       <WaterOverlay />
-      <Hero />
-      <SectionDivider />
-      <GameInfo />
-      <SectionDivider />
-      <Roadmap />
-      <SectionDivider />
-      <Download />
-      <Footer />
+      <div className="relative z-10">
+        <Hero />
+        <SectionDivider />
+        <GameInfo />
+        <SectionDivider />
+        <Roadmap />
+        <SectionDivider />
+        <Download />
+        <Footer />
+      </div>
     </main>
   );
 }
